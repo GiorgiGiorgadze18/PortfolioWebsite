@@ -199,6 +199,8 @@ export function installPresentation({app, screen, state, navigate, render, dishe
       } else if (!await back(step, previous)) {
         if (document.startViewTransition) {
           const transition = document.startViewTransition(() => restore(step, false));
+          // A skipped transition rejects ready even though its state update still completes.
+          transition.ready.catch(() => {});
           const deadline = setTimeout(() => transition.skipTransition(), 600);
           try { await transition.finished; }
           finally { clearTimeout(deadline); }
