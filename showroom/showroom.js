@@ -1054,12 +1054,81 @@ function setupInteraction(){
 }
 
 
-async function appDevice(projectId){
+let appScreenProjection,appStageDirty=false;
+function appDevice(projectId){
  if(selected?.id!==projectId||state!=='focus'||graphicsUnavailable||!focusRenderer)return null;
- const {captureDevice}=await import('../case-studies/app/device-model.mjs');
  const device=displayItems.get(projectId);
- return captureDevice({THREE,renderer:focusRenderer,scene,camera,device,activeLayer:ACTIVE_LAYER,
-  radius:screenRadius(device.screenDimensions.w,device.screenDimensions.h,selected)});
+ const {w,h}=device.screenDimensions;
+ return {
+  radius:screenRadius(w,h,selected)/w,
+  async mount(screen,slot){
+   const target=()=>slot.getBoundingClientRect();
+   function destination(pose){
+    const bounds=sceneHost.getBoundingClientRect(), box=target();
+    const depth=-camera.worldToLocal(device.screen.getWorldPosition(new THREE.Vector3())).z*.89;
+    const units=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*depth/(bounds.height*camera.zoom);
+    const scale=Math.min(box.width/w,box.height/h)*units;
+    const center=camera.localToWorld(new THREE.Vector3(
+     (box.left+box.width/2-bounds.left-bounds.width/2)*units,
+     (bounds.top+bounds.height/2-box.top-box.height/2)*units,-depth));
+    center.sub(device.screen.position.clone().multiplyScalar(scale).applyQuaternion(camera.quaternion));
+    pose.position=center.toArray();
+    pose.rotation=new THREE.Euler().setFromQuaternion(camera.quaternion).toArray().slice(0,3);
+    pose.scale=[scale,scale,scale];
+    return pose;
+   }
+   const fit=()=>{
+    const bounds=sceneHost.getBoundingClientRect();
+    const points=[[-w/2,h/2],[w/2,h/2],[w/2,-h/2],[-w/2,-h/2]].map(([x,y])=>{
+     const p=device.screen.localToWorld(new THREE.Vector3(x,y,0)).project(camera);
+     return [bounds.left+(p.x+1)*bounds.width/2,bounds.top+(1-p.y)*bounds.height/2];
+    });
+    const width=screen.clientWidth,height=screen.clientHeight;
+    if(!width||!height)return;
+    const matrix=solveHomography([[[0,0],points[0]],[[width,0],points[1]],[[width,height],points[2]],[[0,height],points[3]]]);
+    if(!matrix)return;
+    const [a,b,c,d,e,f,g,i]=matrix;
+    screen.dataset.projected='true';
+    screen.style.transform=`matrix3d(${a},${d},0,${g},${b},${e},0,${i},0,0,1,0,${c},${f},0,1)`;
+   };
+   const root=document.documentElement;
+   const museum=frame.closest('.museum-section');
+   const minHeight=museum.style.minHeight;
+   museum.style.minHeight=museum.offsetHeight+'px';
+   root.dataset.caseStudyScene='true';
+   resizeScene();
+   const screenVisibility=[...displayItems.values()].map(item=>[item.screen,item.screen.visible]);
+   for(const [surface] of screenVisibility)surface.visible=false;
+   appScreenProjection=fit;
+   appStageDirty=true;
+   await caseSurface.enter({destination});
+   fit();
+   const resizeStage=()=>{
+    if(caseSurface.status==='active'){
+     resizeScene();
+     const pose=caseSurface.inspect().pose;
+     const next=destination(pose);
+     device.group.position.fromArray(next.position);
+     device.group.scale.fromArray(next.scale);
+     appStageDirty=true;
+     fit();
+    }
+   };
+   const resize=new ResizeObserver(resizeStage);
+   resize.observe(slot);
+   window.addEventListener('resize',resizeStage);
+   return async()=>{
+    resize.disconnect();
+    window.removeEventListener('resize',resizeStage);
+    appScreenProjection=null;
+    for(const [surface,visible] of screenVisibility)surface.visible=visible;
+    delete root.dataset.caseStudyScene;
+    museum.style.minHeight=minHeight;
+    resizeScene();
+    await caseSurface.exit();
+   };
+  }
+ };
 }
 
 function installCaseStudySurface(){
@@ -1078,8 +1147,10 @@ function installCaseStudySurface(){
 function render(time){
  if(!sceneReady)return;
  requestAnimationFrame(render);
- if(gridView||document.documentElement.dataset.caseStudyPaused||(document.documentElement.dataset.caseStudyActive&&!caseLayers)){lastFrame=time;return;}
+ if(gridView||document.documentElement.dataset.caseStudyPaused||(document.documentElement.dataset.caseStudyActive&&!caseLayers&&!appScreenProjection&&!caseSurface?.busy)){lastFrame=time;return;}
  if(document.documentElement.dataset.caseStudyActive&&caseLayers&&!caseLayers.dirty&&!resizePending){lastFrame=time;return;}
+ if(appScreenProjection&&!caseSurface.busy&&!appStageDirty&&!resizePending){lastFrame=time;return;}
+ appStageDirty=false;
  if(resizePending){resizePending=false;staticFramePainted=false;resizeScene();}
  // Hold the tablet still behind the phone notice. The CSS sweep runs independently.
  if(staticPreview()&&staticFramePainted&&!caseSurface?.busy){lastFrame=time;return;}
@@ -1201,6 +1272,7 @@ function render(time){
   if(device.cast.mesh.visible)updateCastShadow(device,exhibitSpots.get(id),device.group.parent===scene);
  }
  scene.updateMatrixWorld(true);
+ appScreenProjection?.();
  if(caseLayers)window.dispatchEvent(new CustomEvent('case-study:anchors',{detail:{anchors:caseLayers.anchors(),surface:caseLayers.surfaceBounds()}}));
  renderLabels(time);
  positionScreenPortal();

@@ -1,4 +1,4 @@
-import {createSpotlight} from './spotlight.mjs';
+import {createSpotlight} from './spotlight.mjs?v=20261128-live-tour';
 
 const base = new URL('../../', import.meta.url);
 const loadJSON = async (path, signal) => {
@@ -12,7 +12,7 @@ function loadStyles() {
   return styles??=new Promise((resolve,reject)=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href=new URL('css/app-case-study.css',base);
+    link.href=new URL('css/app-case-study.css?v=20261128-live-tour',base);
     link.onload=resolve;
     link.onerror=()=>{styles=null;link.remove();reject(new Error('Tour styles are unavailable'));};
     document.head.append(link);
@@ -64,13 +64,13 @@ export async function openAppStudy(config, trigger, showroomBridge) {
   const $=selector=>dialog.querySelector(selector);
   const closeButton=$('.app-study-close'), loading=$('.app-study-loading');
   const layout=$('.app-study-layout'), device=$('.app-study-device'), screen=$('.app-study-screen');
-  const copy=$('.app-study-copy'), dots=$('.app-study-dots'), counter=$('.app-study-number');
+  const panel=$('.app-study-panel'), copy=$('.app-study-copy'), dots=$('.app-study-dots'), counter=$('.app-study-number');
   const previous=$('.app-study-prev'), next=$('.app-study-next');
   let iframe, adapter, spotlight, observer, updateFrame=0, scrollTimer=0;
   let active=0, busy=false, queued=null, data, model, lastGeometry='';
-  let closed=false;
+  let closed=false, mountingDevice;
 
-  function close() {
+  async function close() {
     if(closed)return;
     closed=true;
     life.abort();
@@ -81,13 +81,19 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     dialog.close();
     dialog.remove();
     if(!previousFlag)delete root.dataset.caseStudyActive;
+    const restoreDevice=await mountingDevice?.catch(()=>null);
+    await restoreDevice?.();
     occupied=false;
     window.scrollTo({top:scrollY,behavior:'instant'});
     trigger.focus({preventScroll:true});
   }
   closeButton.addEventListener('click',close,options);
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();},options);
-  dialog.addEventListener('click',event=>{if(event.target===dialog)close();},options);
+  dialog.addEventListener('click',event=>{
+    const outsideLive=dialog.classList.contains('app-study-live') &&
+      !event.target.closest('.app-study-panel,.app-study-device,.app-study-close,.app-study-loading');
+    if(event.target===dialog||outsideLive)close();
+  },options);
   dialog.addEventListener('keydown',event=>{
     if(event.key==='Escape'){
       event.preventDefault();
@@ -95,7 +101,7 @@ export async function openAppStudy(config, trigger, showroomBridge) {
       close();
       return;
     }
-    if(!adapter||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    if(!adapter||panel.inert||!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();
     requested(active+(event.key==='ArrowRight'?1:-1));
   },options);
@@ -105,7 +111,7 @@ export async function openAppStudy(config, trigger, showroomBridge) {
   closeButton.focus();
 
   function position(highlight, animate=false) {
-    const {width,height}=screen.getBoundingClientRect();
+    const {clientWidth:width,clientHeight:height}=screen;
     if(!width||!height)return;
     const viewport=adapter.screen.getBoundingClientRect();
     screen.style.setProperty('--screen-scale-x',width/data.width);
@@ -113,7 +119,11 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     const radius=model?width*model.radius:Math.min(data.screenRadius*width/data.width,width/2,height/2);
     screen.style.setProperty('--screen-radius',radius+'px');
     const rectangles=adapter.geometry(highlight.targets).slice(0,highlight.limit??Infinity);
-    const signature=JSON.stringify([highlight,rectangles,width,height]);
+    const arrowLayout=highlight.arrow?[screen,copy].map(element=>{
+      const {x,y}=element.getBoundingClientRect();
+      return [x,y];
+    }):null;
+    const signature=JSON.stringify([highlight,rectangles,width,height,arrowLayout]);
     if(signature===lastGeometry&&!animate)return;
     lastGeometry=signature;
     spotlight.set(highlight,rectangles,viewport.width,viewport.height,radius,animate&&!motion.matches);
@@ -158,6 +168,8 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     dialog.setAttribute('aria-busy','true');
     const old=data.steps[active], step=data.steps[index];
     try{
+      await spotlight.clear(!motion.matches);
+      if(closed)return;
       await adapter.apply(step,{direction:jump?'jump':index>active?'next':'previous',previous:old});
       if(closed)return;
       active=index;
@@ -199,11 +211,9 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     try {model=await showroomBridge?.appDevice?.(data.projectId);} catch {model=null;}
     if(closed)return;
     if(model){
+      dialog.classList.add('app-study-live');
       device.dataset.showroomModel='';
-      device.prepend(model.canvas);
-      for(const [key,value] of Object.entries({x:model.x,y:model.y,w:model.width,h:model.height})){
-        screen.style.setProperty('--screen-'+key,value*100+'%');
-      }
+      device.style.setProperty('--live-screen-aspect',data.width/data.height);
     }
     iframe=document.createElement('iframe');
     iframe.title=data.name+' guided demonstration';
@@ -235,6 +245,15 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     loading.hidden=true;
     layout.hidden=false;
     position(steps[0].highlight);
+    if(model){
+      panel.inert=true;
+      mountingDevice=model.mount(screen,device);
+      await mountingDevice;
+      if(closed)return;
+      panel.inert=false;
+      lastGeometry='';
+      position(steps[0].highlight);
+    }
     observer=new ResizeObserver(scheduleGeometry);
     observer.observe(screen);
     observer.observe(copy);
@@ -244,6 +263,7 @@ export async function openAppStudy(config, trigger, showroomBridge) {
       scrollTimer=setTimeout(scheduleGeometry,100);
     },options);
     window.addEventListener('orientationchange',scheduleGeometry,options);
+    window.addEventListener('resize',scheduleGeometry,options);
     next.focus({preventScroll:true});
   } catch(error) {
     if(closed)return;

@@ -115,8 +115,14 @@ export function installPresentation({app, screen, state, navigate, render, dishe
     }
   }
   async function collapse() {
-    const grip = app.querySelector('dialog[open] .sheet-grip');
-    if (grip) await drag(grip, 0, 80, motion.matches ? 1 : 200);
+    const sheet = app.querySelector('dialog.delivery-overlay[open]');
+    if (!sheet) return;
+    const body = sheet.querySelector('.dialog-body');
+    if (!motion.matches) {
+      await body.animate([{translate:'0 0'}, {translate:'0 100%'}],
+        {duration:280,easing:'cubic-bezier(.4,0,.7,1)',fill:'forwards'}).finished;
+    }
+    sheet.close();
   }
   async function back(step, previous) {
     if (previous.sheetState === 'open' && step.sheetState !== 'open') await collapse();
@@ -221,6 +227,7 @@ export function installPresentation({app, screen, state, navigate, render, dishe
     .cs-instant *, .cs-instant *::before, .cs-instant *::after { animation-duration:0s!important; transition-duration:0s!important; }
     .cs-instant .delivery-status i, .cs-instant .courier-call { animation:none!important; }
     .cs-tour .screen { will-change:transform; }
+    .cs-tour .payment-actions [data-cs] { border-radius:999px; }
     .cs-tour ::view-transition-group(root), .cs-tour ::view-transition-old(root),
     .cs-tour ::view-transition-new(root) { animation-duration:200ms; }
   `;
