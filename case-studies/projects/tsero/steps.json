@@ -1,0 +1,477 @@
+[
+  {
+    "id": 1,
+    "title": "Welcome to Tsero",
+    "body": "Tsero is a personal food delivery concept by Giorgi Giorgadze. Its name means stork in Georgian, a symbol of delivery, movement and speed. Giorgi designed the brand, logo, colors, interface and interactive prototype.",
+    "ka": {
+      "title": "გაიცანი წერო",
+      "body": "წერო გიორგი გიორგაძის საკვების მიტანის კონცეფციაა. სახელი ქართულ სიტყვა „წეროს“ უკავშირდება და მიტანას, მოძრაობასა და სისწრაფეს გამოხატავს. ბრენდი, ლოგო, ფერები, ინტერფეისი და ინტერაქტიული პროტოტიპი გიორგიმ შექმნა."
+    },
+    "route": "home",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "device",
+      "targets": []
+    }
+  },
+  {
+    "id": 2,
+    "title": "Home page",
+    "body": "Home brings popular products and restaurants together, so you can start browsing as soon as you open the app.",
+    "ka": {
+      "title": "მთავარი გვერდი",
+      "body": "მთავარ გვერდზე პოპულარული პროდუქტები და რესტორნებია თავმოყრილი, რათა დათვალიერება აპის გახსნისთანავე დაიწყო."
+    },
+    "route": "home",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    }
+  },
+  {
+    "id": 3,
+    "title": "Navigation bar",
+    "body": "The bottom bar switches between Home, Cart, Order and Profile. Home is selected right now.",
+    "ka": {
+      "title": "ნავიგაცია",
+      "body": "ქვედა ზოლიდან მთავარ გვერდზე, კალათაში, შეკვეთებსა და პროფილზე გადადიხარ. ამჟამად მთავარი გვერდია არჩეული."
+    },
+    "route": "home",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "nav-bar"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "title": "Search and filters",
+    "body": "Use the search field and filter button to find a product or restaurant.",
+    "ka": {
+      "title": "ძებნა და ფილტრები",
+      "body": "პროდუქტის ან რესტორნის საპოვნელად გამოიყენე საძიებო ველი და ფილტრის ღილაკი."
+    },
+    "route": "home",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "search-field",
+        "filter-button"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "title": "Popular restaurants",
+    "body": "Browse the restaurant cards to see photos, locations and ratings. The list starts with Restaurant Ori Tona.",
+    "ka": {
+      "title": "პოპულარული რესტორნები",
+      "body": "რესტორნების ბარათებზე ფოტოები, მისამართები და შეფასებები ჩანს. სია რესტორან „ორი ტონით“ იწყება."
+    },
+    "route": "home",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "restaurant-list"
+      ]
+    },
+    "scrollTarget": "first-restaurant-photo"
+  },
+  {
+    "id": 6,
+    "title": "Restaurant page",
+    "body": "This is Restaurant Ori Tona’s page. Its menu groups popular dishes and drinks.",
+    "ka": {
+      "title": "რესტორნის გვერდი",
+      "body": "ეს რესტორან „ორი ტონის“ გვერდია. მენიუში პოპულარული კერძები და სასმელებია დაჯგუფებული."
+    },
+    "route": "restaurant",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    },
+    "enter": "restaurant",
+    "venue": "ori"
+  },
+  {
+    "id": 7,
+    "title": "Choose a product",
+    "body": "Tap the plus on this Acharuli Khachapuri card to choose a quantity. Next will add one to the cart.",
+    "ka": {
+      "title": "აირჩიე პროდუქტი",
+      "body": "რაოდენობის ასარჩევად აჭარული ხაჭაპურის ბარათზე პლუსს დააჭირე. შემდეგი ნაბიჯი კალათაში ერთ ცალს დაამატებს."
+    },
+    "route": "restaurant",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "dish-card"
+      ],
+      "limit": 1,
+      "arrow": "dish-add-button"
+    },
+    "scrollTarget": "dish-card",
+    "scrollInset": 24
+  },
+  {
+    "id": 8,
+    "title": "Cart page",
+    "body": "Your chosen products appear here. The cart has one Acharuli Khachapuri, ready for checkout.",
+    "ka": {
+      "title": "კალათის გვერდი",
+      "body": "არჩეული პროდუქტები აქ ჩანს. კალათაში ერთი აჭარული ხაჭაპურია."
+    },
+    "route": "cart",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    },
+    "enter": "add-to-cart"
+  },
+  {
+    "id": 9,
+    "title": "Swipe to buy",
+    "body": "Slide this control to the right to open checkout. Next demonstrates the gesture.",
+    "ka": {
+      "title": "გაასრიალე შესაძენად",
+      "body": "შეძენის გვერდის გასახსნელად ღილაკი მარჯვნივ გაასრიალე. შემდეგი ნაბიჯი ამ ჟესტს გაჩვენებს."
+    },
+    "route": "cart",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "swipe-to-buy"
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "title": "Purchase page",
+    "body": "Checkout brings the delivery address and payment options onto one screen.",
+    "ka": {
+      "title": "შეძენის გვერდი",
+      "body": "შეძენის გვერდზე მიტანის მისამართი და გადახდის მეთოდები ერთ ეკრანზეა თავმოყრილი."
+    },
+    "route": "payment",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    },
+    "enter": "swipe-to-buy"
+  },
+  {
+    "id": 11,
+    "title": "Delivery address",
+    "body": "Enter your delivery address here, including the street, building or apartment.",
+    "ka": {
+      "title": "მიტანის მისამართი",
+      "body": "აქ შეიყვანე მიტანის მისამართი, ქუჩის, კორპუსისა ან ბინის მითითებით."
+    },
+    "route": "payment",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "address-field"
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "title": "Payment options",
+    "body": "Use Pay, Google Pay or Add new card in the prototype. The tour uses a sample order and makes no payment.",
+    "ka": {
+      "title": "გადახდის მეთოდები",
+      "body": "პროტოტიპში ჩანს Pay, Google Pay და ბარათის დამატება. ტური საცდელ შეკვეთას იყენებს და თანხას არ ჩამოგაჭრის."
+    },
+    "route": "payment",
+    "cartState": [
+      {
+        "id": "ori-acharuli",
+        "quantity": 1
+      }
+    ],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "pay-buttons",
+        "add-card-button"
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "title": "Tracking page",
+    "body": "My order shows the demo courier’s location on the map.",
+    "ka": {
+      "title": "თვალყურის დევნება",
+      "body": "„ჩემი შეკვეთა“ რუკაზე საცდელი კურიერის მდებარეობას გაჩვენებს."
+    },
+    "route": "order",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    },
+    "enter": "tracking"
+  },
+  {
+    "id": 14,
+    "title": "Delivery details",
+    "body": "The raised sheet shows estimated arrival, courier details, the delivery address and a receipt.",
+    "ka": {
+      "title": "მიტანის დეტალები",
+      "body": "აწეულ პანელზე ჩანს მოსვლის სავარაუდო დრო, კურიერის ინფორმაცია, მისამართი და ქვითარი."
+    },
+    "route": "order",
+    "cartState": [],
+    "sheetState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "tracking-sheet"
+      ]
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    },
+    "enter": "open-sheet"
+  },
+  {
+    "id": 15,
+    "title": "Profile page",
+    "body": "Profile brings your account, order history, addresses and other settings together.",
+    "ka": {
+      "title": "პროფილის გვერდი",
+      "body": "პროფილში ერთ ადგილასაა ანგარიში, შეკვეთების ისტორია, მისამართები და სხვა პარამეტრები."
+    },
+    "route": "profile",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    },
+    "enter": "profile"
+  },
+  {
+    "id": 16,
+    "title": "Profile photo",
+    "body": "Use the photo to view or change your profile picture.",
+    "ka": {
+      "title": "პროფილის ფოტო",
+      "body": "პროფილის სურათის სანახავად ან შესაცვლელად ფოტოს დააჭირე."
+    },
+    "route": "profile",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "profile-photo"
+      ]
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "title": "Change your name",
+    "body": "Use the edit icon beside your name to change it.",
+    "ka": {
+      "title": "სახელის შეცვლა",
+      "body": "სახელის შესაცვლელად მის გვერდით რედაქტირების აიკონს დააჭირე."
+    },
+    "route": "profile",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "edit-name-icon"
+      ]
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "title": "More profile settings",
+    "body": "Explore the remaining profile controls.",
+    "ka": {
+      "title": "პროფილის სხვა პარამეტრები",
+      "body": "გაეცანი პროფილის დანარჩენ ღილაკებს.",
+      "details": [
+        "ანგარიშის მართვა — სახელის შეცვლა.",
+        "შეკვეთების ისტორია — საცდელი შეკვეთების ნახვა.",
+        "მისამართები — შენახული მისამართების ნახვა.",
+        "რჩეულები — შენახული პროდუქტების ნახვა.",
+        "პრომოკოდები — ხელმისაწვდომი კოდების ნახვა.",
+        "გასვლა — საცდელი სესიის დასრულება."
+      ]
+    },
+    "route": "profile",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "remaining-buttons"
+      ]
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    },
+    "details": [
+      "Manage Account — edit your name.",
+      "Order history — see sample orders.",
+      "Addresses — see saved addresses.",
+      "Favorites — see saved items.",
+      "My promocodes — check available codes.",
+      "Sign out — end the demo session."
+    ]
+  },
+  {
+    "id": 19,
+    "title": "That’s Tsero",
+    "body": "You browsed restaurants, chose a dish, explored checkout, followed a delivery and visited profile settings. Finish to return to the showroom.",
+    "ka": {
+      "title": "ეს იყო წერო",
+      "body": "დაათვალიერე რესტორნები, აირჩიე კერძი, ნახე შეძენა, მიტანის სტატუსი და პროფილის პარამეტრები. დასასრულებლად შოურუმში დაბრუნდი."
+    },
+    "route": "home",
+    "cartState": [],
+    "sheetState": "closed",
+    "highlight": {
+      "mode": "device",
+      "targets": []
+    },
+    "orderState": {
+      "address": "Demo address, Tbilisi",
+      "items": [
+        {
+          "id": "ori-acharuli",
+          "quantity": 1
+        }
+      ]
+    },
+    "enter": "home"
+  }
+]

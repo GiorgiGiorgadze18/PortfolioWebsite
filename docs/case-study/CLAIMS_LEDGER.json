@@ -163,6 +163,35 @@
           "path": "tests/case-study/stack-motion.test.mjs"
         }
       ]
+    },
+    {
+      "id": "tsero-origin",
+      "claim": "Tsero is Giorgi Giorgadze’s personal portfolio food-delivery concept. The Georgian word Tsero means stork. Giorgi designed the brand, logo, colors, interface and interactive prototype.",
+      "evidence": [
+        {
+          "source": "Owner’s Tsero guided case study brief, 2026-11-28, scope and decisions"
+        }
+      ],
+      "status": "concept"
+    },
+    {
+      "id": "tsero-tour-actions",
+      "claim": "The tour shows browsing, search, filters, local cart, swipe-to-checkout, a sample order on an offline map, and profile settings.",
+      "evidence": [
+        {
+          "path": "showroom/tsero/demo.js"
+        },
+        {
+          "path": "showroom/tsero/catalog.js"
+        },
+        {
+          "path": "showroom/tsero/map.js"
+        },
+        {
+          "path": "showroom/tsero/README.md"
+        }
+      ],
+      "status": "prototype"
     }
   ],
   "excludedUnverified": [

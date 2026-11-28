@@ -111,21 +111,44 @@ async function open(useScene,button,slug){
  }
 }
 
+function appTour(id){
+ const tour=registry.appTours?.[id];
+ const preview=new URLSearchParams(location.search).get('appStudy');
+ return registry.caseStudies?.enabled&&tour&&(tour.published||preview===id)?tour:null;
+}
+let appOpening=false;
+async function showAppTour(tour, control){
+ if(appOpening)return;
+ appOpening=true;
+ control.focus({preventScroll:true});
+ try{
+  const {openAppStudy}=await import('../app/tour.mjs');
+  await openAppStudy(tour,control,showroomBridge);
+ }catch{
+  document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:tour.projectId}));
+ }finally{appOpening=false;}
+}
+
 document.addEventListener('click',event=>{
  const control=event.target.closest('[data-explore]');
  const slug=control?.dataset.explore;
- if(!projects[slug]?.published)return;
+ const tour=appTour(slug);
+ if(!projects[slug]?.published&&!tour)return;
  event.preventDefault();
  event.stopImmediatePropagation();
- open(false,control,slug);
+ if(tour)showAppTour(tour,control);
+ else open(false,control,slug);
 },true);
 
 function appId(){
- return {'MeeTab':'jbl','Tsero App':'tsero'}[title.textContent.trim()];
+ const name=title.textContent.trim();
+ return Object.values(registry.appTours??{}).find(tour=>tour.title===name)?.projectId??({'MeeTab':'jbl'})[name];
 }
 trigger.addEventListener('click',()=>{
  const slug=findSlug(title.textContent);
- if(slug)open(true,trigger,slug);
+ const tour=appTour(appId());
+ if(tour)showAppTour(tour,trigger);
+ else if(slug)open(true,trigger,slug);
  else if(appId()){
   trigger.focus({preventScroll:true});
   document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:appId()}));

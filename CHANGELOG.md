@@ -1,5 +1,12 @@
 # Changelog
 
+## Tsero guided case study — 2026-11-28
+
+- Add a 19-step Tsero About tour with English and Georgian step data, real demo actions, keyboard navigation and SVG spotlights positioned from the app DOM.
+- Keep the tour in review under `?appStudy=tsero`. The existing 3D phone and the Grid fallback share the same steps. Payment and order actions use local sample state.
+- See `docs/case-study/TSERO_GUIDED_REPORT.md` for evidence and rollback.
+
+
 ## Showroom and Case Study polish — 2026-11-28
 
 - Stage texture uploads before revealing the 3D Case Study and give visitors a cancellable preparation animation while artwork is loading. Render the virtual room once while the case study moves. Resize the renderer and camera together on return.
