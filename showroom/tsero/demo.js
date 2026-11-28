@@ -184,7 +184,7 @@ function home() {
   return `<div class="hero">
     ${image('hero.png', '', 'hero-photo')}
     ${image('logo_bird_white.png', 'Tsero', 'hero-logo')}
-    <div class="search-box">
+    <div class="search-box" data-cs="search-region">
       <span class="search-icon">${icon('search')}</span>
       <input type="search" id="search" data-cs="search-field" aria-label="Search menu" placeholder="Search..." autocomplete="off"
         value="${escapeHTML(state.query)}">
@@ -780,7 +780,7 @@ screen.addEventListener('submit', event => {
 });
 
 if (presentation) {
-  const {installPresentation} = await import('./presentation.js');
+  const {installPresentation} = await import('./presentation.js?v=20261128-live-tour');
   installPresentation({app, screen, state, navigate, render, dishesById, total, delivery});
 } else {
   setTimeout(() => navigate(params.get('start') === 'home' ? 'home' : 'welcome'), 650);

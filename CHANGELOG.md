@@ -1,5 +1,10 @@
 # Changelog
 
+## Tsero showroom tour refinements — 2026-11-28
+
+- Move the selected 3D phone into the composition-study stage and project the tour onto its live screen. Keep the existing step controls, copy and Grid entry.
+- Refine the screen mask, frame the full search bar and round each payment highlight. Clear highlights before app navigation, offset the Plus annotation and slide the courier sheet straight down before continuing. [PR #29](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/29)
+
 ## Tsero guided case study — 2026-11-28
 
 - Add a 19-step Tsero About tour with English and Georgian step data, real demo actions, keyboard navigation and SVG spotlights positioned from the app DOM.

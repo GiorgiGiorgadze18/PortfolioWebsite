@@ -122,8 +122,8 @@ async function showAppTour(tour, control){
  appOpening=true;
  control.focus({preventScroll:true});
  try{
-  const {openAppStudy}=await import('../app/tour.mjs');
-  await openAppStudy(tour,control,showroomBridge);
+  const {openAppStudy}=await import('../app/tour.mjs?v=20261128-live-tour');
+  await openAppStudy(tour,control,control===trigger?showroomBridge:null);
  }catch{
   document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:tour.projectId}));
  }finally{appOpening=false;}

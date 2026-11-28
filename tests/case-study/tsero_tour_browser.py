@@ -10,7 +10,7 @@ from time import monotonic
 from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 
-ROOT = Path('docs/case-study/evidence/tsero')
+ROOT = Path(os.environ.get('TSERO_EVIDENCE','docs/case-study/evidence/tsero'))
 ROOT.mkdir(parents=True, exist_ok=True)
 STEPS = json.loads(Path('case-studies/projects/tsero/steps.json').read_text())
 
@@ -58,7 +58,8 @@ def measure(page, dialog, frame, step):
       }))''', target_names)[:step['highlight'].get('limit')]
     assert len(shapes) == len(targets) > 0, (shapes, targets)
     bounds = screen.bounding_box()
-    sx, sy = bounds['width']/375, bounds['height']/811
+    local=screen.evaluate('e=>[e.clientWidth,e.clientHeight]')
+    sx, sy = local[0]/375, local[1]/811
     for shape, target in zip(shapes, targets):
         assert target['name'] == shape['target']
         x,y,w,h = (float(shape[k]) for k in ('x','y','w','h'))
@@ -76,7 +77,7 @@ def measure(page, dialog, frame, step):
         dialog_pos=dialog.bounding_box()
         arrow=dialog.locator('.app-study-arrow > path')
         endpoint=arrow.evaluate("e=>{const point=e.getPointAtLength(e.getTotalLength());return [point.x,point.y]}")
-        assert abs(endpoint[0]+dialog_pos['x']-target['x']-target['width']/2) <= 2
+        assert abs(endpoint[0]+dialog_pos['x']-target['x']-target['width']-7) <= 2
         assert abs(endpoint[1]+dialog_pos['y']-target['y']-target['height']/2) <= 2
         assert abs(endpoint[1]+dialog_pos['y']-target['y']-target['height']/2) <= 2
     return len(shapes)
@@ -171,6 +172,8 @@ def run(browser, base, label, viewport, model=False):
     expect(dialog.locator('.app-study-next')).to_be_focused()
     if model:
         expect(dialog.locator('[data-showroom-model]')).to_be_visible()
+        expect(dialog.locator('.app-study-screen')).to_have_attribute('data-projected','true')
+        assert dialog.locator('.app-study-model').count()==0
     frame=page.frame_locator('.app-study iframe')
     screen=dialog.locator('.app-study-screen')
     before_states, results = [], []
@@ -237,8 +240,9 @@ def run(browser, base, label, viewport, model=False):
     if model:
         assert page.evaluate('()=>bridge.inspect()')==before
         assert page.locator('#museum-frame').get_attribute('data-shelf')==gallery
+        expect(page.locator('html')).not_to_have_attribute('data-case-study-scene','true')
     trigger.click()
-    expect(dialog).to_be_visible()
+    expect(dialog.locator('.app-study-next')).to_be_focused(timeout=20000)
     page.keyboard.press('Escape')
     expect(dialog).not_to_be_visible()
     expect(trigger).to_be_focused()

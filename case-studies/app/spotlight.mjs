@@ -78,10 +78,11 @@ export function createSpotlight(screen, dialog) {
     const innerGroup=svg('g',{'clip-path':`url(#${innerId})`});
     const glow=svg('path',{class:'app-study-inner-glow'});
     const border=svg('path',{class:'app-study-glow-border'});
-    innerGroup.append(glow);
+    const tint=svg('path',{class:'app-study-target-fill'});
+    innerGroup.append(tint,glow);
     group.append(innerGroup,border);
     frames.append(group);
-    return pool[index]={hole,group,inner,glow,border,rect};
+    return pool[index]={hole,group,inner,glow,border,rect,tint};
   }
 
   function paint(width,height,rectangles,opacity) {
@@ -97,7 +98,8 @@ export function createSpotlight(screen, dialog) {
       for (const [key,value] of Object.entries({x:clip.x,y:clip.y,width:clip.w,height:Math.max(0,clip.h)})) {
         nodes.rect.setAttribute(key,value);
       }
-      for (const node of [nodes.hole,nodes.inner,nodes.glow,nodes.border]) node.setAttribute('d',d);
+      for (const node of [nodes.hole,nodes.inner,nodes.tint,nodes.glow,nodes.border]) node.setAttribute('d',d);
+      nodes.tint.toggleAttribute('hidden', shape.target==='screen');
       nodes.glow.setAttribute('stroke-width',Math.min(shape.w,shape.h)*.1);
       nodes.border.dataset.target=shape.target;
       for(const key of ['x','y','w','h']) nodes.border.dataset[key]=shape[key];
@@ -113,11 +115,12 @@ export function createSpotlight(screen, dialog) {
 
   function set(highlight, rectangles, sourceWidth, sourceHeight, radius, animate) {
     cancelAnimationFrame(raf);
-    const {width,height}=screen.getBoundingClientRect();
+    const {clientWidth:width,clientHeight:height}=screen;
+    layer.style.opacity='1';
     const mode=highlight.mode;
     const targetAlpha=mode==='targets'?.8:0;
     const all=rectangles.map(rect=>projectTarget(rect,width/sourceWidth,height/sourceHeight));
-    const page={x:1,y:1,w:width-2,h:height-2,corners:Array.from({length:4},()=>[radius,radius]),target:'screen'};
+    const page={x:1,y:1,w:width-2,h:height-2,corners:Array.from({length:4},()=>[Math.max(0,radius-1),Math.max(0,radius-1)]),target:'screen'};
     const target=mode==='page'?[page]:mode==='device'?[]:all;
     const startShapes=shapes, startAlpha=alpha;
     layer.dataset.mode=mode;
@@ -135,7 +138,7 @@ export function createSpotlight(screen, dialog) {
       const next=target.map((rect,i)=>interpolate(startShapes[i]??startShapes.at(-1)??rect,rect,t));
       shapes=target.length?next:(p<1?startShapes:[]);
       alpha=lerp(startAlpha,targetAlpha,t);
-      frames.setAttribute('opacity',p<1&&!target.length?1-t:1);
+      frames.setAttribute('opacity',startShapes.length?(p<1&&!target.length?1-t:1):t);
       paint(width,height,shapes,alpha);
       if(p<1) raf=requestAnimationFrame(tick);
       else frames.setAttribute('opacity',1);
@@ -148,7 +151,7 @@ export function createSpotlight(screen, dialog) {
     if (!target) {arrow.hidden=true;arrow.style.display='none';return;}
     arrow.hidden=false;arrow.style.display='';
     const frame=dialog.getBoundingClientRect(), a=from.getBoundingClientRect(), b=screen.getBoundingClientRect();
-    const x=b.left-frame.left+(target.x+target.w/2)*b.width/sourceWidth;
+    const x=b.left-frame.left+(target.x+target.w)*b.width/sourceWidth+7;
     const y=b.top-frame.top+(target.y+target.h/2)*b.height/sourceHeight;
     const below=a.top>=b.bottom-2;
     const sx=below?a.left+a.width*.24-frame.left:a.left-frame.left;
@@ -159,5 +162,17 @@ export function createSpotlight(screen, dialog) {
     if(animate) arrowAnimation=arrowPath.animate([{strokeDasharray:1,strokeDashoffset:1},{strokeDasharray:1,strokeDashoffset:0}],{duration:500,easing:'ease-out'});
   }
 
-  return {set,point,dispose(){cancelAnimationFrame(raf);arrowAnimation?.cancel();layer.remove();arrow.remove();}};
+  async function clear(animate) {
+    cancelAnimationFrame(raf);
+    arrowAnimation?.cancel();
+    arrow.style.display='none';
+    if(animate&&(shapes.length||alpha)) await layer.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out'}).finished;
+    layer.style.opacity='0';
+    shapes=[];
+    alpha=0;
+    scrim.setAttribute('opacity',0);
+    frames.setAttribute('opacity',0);
+  }
+
+  return {set,point,clear,dispose(){cancelAnimationFrame(raf);arrowAnimation?.cancel();layer.remove();arrow.remove();}};
 }
