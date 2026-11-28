@@ -24,7 +24,7 @@
   let frameId = 0, lastFrame = 0, elapsed = 0, resizeTimer;
   let updateStageCoverage;
   const root = document.documentElement;
-  const shouldPause = () => document.hidden || reduced.matches || stageCoversViewport || root.hasAttribute('data-case-study-active');
+  const shouldPause = () => document.hidden || reduced.matches || stageCoversViewport || root.hasAttribute('data-case-study-active') || root.hasAttribute('data-case-study-loading');
 
   function build() {
     const {clientWidth, clientHeight} = document.documentElement;
@@ -161,7 +161,7 @@
   function syncMotion() {
     cancelAnimationFrame(frameId);
     frameId = 0;
-    if (document.hidden) return;
+    if (document.hidden || root.hasAttribute('data-case-study-loading')) return;
     if (shouldPause()) {
       if (!staticFrame) draw(false);
       staticFrame = true;
@@ -213,7 +213,7 @@
     new ResizeObserver(updateStageCoverage).observe(stage);
     window.addEventListener('scroll', updateStageCoverage, {passive: true});
   }
-  new MutationObserver(syncMotion).observe(root, {attributes:true, attributeFilter:['data-case-study-active']});
+  new MutationObserver(syncMotion).observe(root, {attributes:true, attributeFilter:['data-case-study-active','data-case-study-loading']});
 
   build();
   syncMotion();

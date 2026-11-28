@@ -1,28 +1,34 @@
+import {afterPaint,loadImage,yieldWork} from './loading-work.mjs';
 import {stackLayer} from './stack-motion.mjs';
-import {resolveFrame} from './frame-style.mjs';
+import {resolveFrame} from './frame-style.mjs?v=20261128-loaders';
 import {createFrameMaterial} from './frame-shader.mjs';
 import {layerProgress} from './layer-progress.mjs';
 // Real planes attached to the selected showroom display. No renderer or rAF owned here.
 import {createTimeline} from './timeline.mjs';
-export async function loadWebGLLayers({THREE,device,camera,layer,baseURL,warmTexture,signal}){
+export async function loadWebGLLayers({THREE,device,camera,layer,baseURL,warmTexture,signal,onProgress=()=>{}}){
  const [manifest,config]=await Promise.all(['manifest.json','presentation.json'].map(name=>fetch(new URL(name,baseURL),{signal}).then(r=>{if(!r.ok)throw Error('Case data unavailable');return r.json();})));
  if(!manifest.validated)throw Error('Unvalidated case assets');
  const aspect=manifest.canvas[0]/manifest.canvas[1],h=Math.min(device.screenDimensions.h,device.screenDimensions.w/aspect),w=h*aspect;
  const root=new THREE.Group();root.visible=false;root.layers.set(layer);const geometry=new THREE.PlaneGeometry(w,h),planes=[],textures=[];let originalPlane=null;
  let frameKit,frameGeometry;const overlays=[];
- const loader=new THREE.TextureLoader();
+ const total=manifest.layers.length+Number(Boolean(manifest.original));
+ let loaded=0;
  async function prepareTexture(src){
   signal?.throwIfAborted();
-  const texture=await loader.loadAsync(new URL(src,baseURL).href);
+  const image=await loadImage(new URL(src,baseURL),signal);
+  const texture=new THREE.Texture(image);
+  texture.needsUpdate=true;
   textures.push(texture);
   texture.colorSpace=THREE.SRGBColorSpace;
   // Upload one image per paint opportunity before exposing the live scene.
   if(warmTexture){
-   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   await afterPaint();
    signal?.throwIfAborted();
    warmTexture(texture);
   }
   signal?.throwIfAborted();
+  onProgress(++loaded/(total+1));
+  await yieldWork();
   return texture;
  }
  try{
@@ -33,6 +39,7 @@ export async function loadWebGLLayers({THREE,device,camera,layer,baseURL,warmTex
  const style=resolveFrame(manifest,[textures[0].image,textures[manifest.layers.length-1].image]);frameKit=createFrameMaterial(THREE,style,w,h);frameGeometry=new THREE.PlaneGeometry(w+frameKit.short*.14,h+frameKit.short*.14);
  planes.forEach((plane,i)=>{const sheet=new THREE.Mesh(frameGeometry,frameKit.material);sheet.layers.set(layer);sheet.position.z=.0002;sheet.renderOrder=plane.renderOrder+.5;sheet.onBeforeRender=()=>{frameKit.material.uniforms.uDim.value=plane.userData.sheetDim??1;frameKit.material.uniforms.uBottom.value=i===0?1:0;frameKit.material.uniforms.uLayerAlphaMap.value=textures[i];frameKit.material.uniformsNeedUpdate=true;};plane.add(sheet);overlays.push(sheet);});
  const supports=[];device.group.traverse(o=>{if(o.userData.caseStudySupport){supports.push([o,o.visible]);o.visible=false;}});
+ onProgress(1);
  device.group.add(root);const timeline=createTimeline(config.keyframes),axis=new THREE.Vector3(-config.rotationAxis[0],config.rotationAxis[1],-config.rotationAxis[2]).normalize();
  const stackMobile=matchMedia('(max-width:700px)');const originalScreenVisible=device.screen.visible;
  const entryPosition=device.group.position.clone(),entryRotation=device.group.quaternion.clone(),entryScale=device.group.scale.clone(),targetRotation=new THREE.Quaternion();

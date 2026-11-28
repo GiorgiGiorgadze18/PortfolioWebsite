@@ -28,6 +28,11 @@
       "preview": "earthhour-preview.html"
     }
   },
+  "appDetails": {
+    "jbl": {
+      "device": "case-studies/projects/meetab/device.json"
+    }
+  },
   "appTours": {
     "tsero": {
       "projectId": "tsero",

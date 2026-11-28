@@ -233,7 +233,7 @@ export function installPresentation({app, screen, state, navigate, render, dishe
   `;
   document.head.append(style);
   document.documentElement.classList.add('cs-tour');
-  navigate('home', {animate:false});
+  if(!new URLSearchParams(location.search).has('deferInitialScreen'))navigate('home', {animate:false});
   window.caseStudyPresentation = {version:1, apply, geometry, settle, screen:app,
     scrollSource:screen, inspect:()=>({route:state.page, cart:[...state.cart].map(([id, line])=>[id,line.quantity]),
       sheet:Boolean(app.querySelector('dialog.delivery-overlay[open]')), scrollTop:screen.scrollTop,

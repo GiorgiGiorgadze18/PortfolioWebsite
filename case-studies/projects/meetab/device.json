@@ -1,0 +1,9 @@
+{
+  "projectId": "jbl",
+  "name": "MeeTab",
+  "accent": "#FA6E5F",
+  "type": "tablet",
+  "loader": "spotlight",
+  "modelAspect": 1.515650741350906,
+  "cover": "assets/meetab-preview.jpg"
+}

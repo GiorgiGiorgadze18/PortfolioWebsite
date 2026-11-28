@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "tsero",
+    "color": "#FF3316",
+    "design": "spotlight",
+    "values": [
+      0,
+      0,
+      10,
+      20,
+      20,
+      36,
+      36,
+      63,
+      81,
+      90,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      99,
+      99,
+      100,
+      100
+    ],
+    "restyled": false,
+    "firstFrame": true
+  },
+  {
+    "slug": "jbl",
+    "color": "#FA6E5F",
+    "design": "spotlight",
+    "values": [
+      0,
+      20,
+      35,
+      99,
+      100,
+      100
+    ],
+    "restyled": false,
+    "firstFrame": true
+  },
+  {
+    "slug": "jbl-artwork",
+    "color": "#0E89E6",
+    "design": "layers",
+    "values": [
+      0,
+      15,
+      23,
+      35,
+      49,
+      61,
+      73,
+      84,
+      87,
+      90,
+      93,
+      96,
+      99,
+      100,
+      100
+    ],
+    "restyled": false,
+    "firstFrame": true
+  },
+  {
+    "slug": "tomford",
+    "color": "#A88554",
+    "design": "layers",
+    "values": [
+      0,
+      15,
+      23,
+      35,
+      49,
+      61,
+      73,
+      84,
+      87,
+      90,
+      93,
+      96,
+      99,
+      100,
+      100
+    ],
+    "restyled": false,
+    "firstFrame": true
+  },
+  {
+    "slug": "earthhour",
+    "color": "#AD94D9",
+    "design": "layers",
+    "values": [
+      0,
+      15,
+      23,
+      35,
+      49,
+      61,
+      73,
+      84,
+      87,
+      90,
+      93,
+      96,
+      99,
+      100,
+      100
+    ],
+    "restyled": false,
+    "firstFrame": true
+  }
+]

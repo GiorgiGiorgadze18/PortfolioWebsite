@@ -1,3 +1,4 @@
+import {yieldWork} from '../shared/loading-work.mjs';
 import {createSpotlight} from './spotlight.mjs?v=20261128-live-tour';
 
 const base = new URL('../../', import.meta.url);
@@ -12,7 +13,7 @@ function loadStyles() {
   return styles??=new Promise((resolve,reject)=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href=new URL('css/app-case-study.css?v=20261128-live-tour',base);
+    link.href=new URL('css/app-case-study.css?v=20261128-loaders',base);
     link.onload=resolve;
     link.onerror=()=>{styles=null;link.remove();reject(new Error('Tour styles are unavailable'));};
     document.head.append(link);
@@ -27,10 +28,11 @@ async function readyAdapter(iframe, signal) {
   }
   return iframe.contentWindow.caseStudyPresentation;
 }
-export async function openAppStudy(config, trigger, showroomBridge) {
-  if (occupied) return;
+export async function openAppStudy(config, trigger, showroomBridge, {signal,track}) {
+  if (occupied) throw Error('Tour already open');
   await loadStyles();
-  if (occupied) return;
+  signal.throwIfAborted();
+  if (occupied) throw Error('Tour already open');
   occupied=true;
   const root=document.documentElement;
   const previousFlag=root.hasAttribute('data-case-study-active');
@@ -43,7 +45,6 @@ export async function openAppStudy(config, trigger, showroomBridge) {
   dialog.setAttribute('aria-label',config.title+' case study');
   dialog.innerHTML=`
     <button type="button" class="app-study-close" aria-label="Close case study">×</button>
-    <div class="app-study-loading" role="status">Preparing the tour…</div>
     <div class="app-study-layout" hidden>
       <div class="app-study-visual">
         <div class="app-study-device"><div class="app-study-screen"></div></div>
@@ -62,13 +63,13 @@ export async function openAppStudy(config, trigger, showroomBridge) {
       </section>
     </div>`;
   const $=selector=>dialog.querySelector(selector);
-  const closeButton=$('.app-study-close'), loading=$('.app-study-loading');
+  const closeButton=$('.app-study-close');
   const layout=$('.app-study-layout'), device=$('.app-study-device'), screen=$('.app-study-screen');
   const panel=$('.app-study-panel'), copy=$('.app-study-copy'), dots=$('.app-study-dots'), counter=$('.app-study-number');
   const previous=$('.app-study-prev'), next=$('.app-study-next');
   let iframe, adapter, spotlight, observer, updateFrame=0, scrollTimer=0;
   let active=0, busy=false, queued=null, data, model, lastGeometry='';
-  let closed=false, mountingDevice;
+  let closed=false, mountingDevice, activated=false;
 
   async function close() {
     if(closed)return;
@@ -80,12 +81,14 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     spotlight?.dispose();
     dialog.close();
     dialog.remove();
-    if(!previousFlag)delete root.dataset.caseStudyActive;
+    if(activated&&!previousFlag)delete root.dataset.caseStudyActive;
     const restoreDevice=await mountingDevice?.catch(()=>null);
     await restoreDevice?.();
     occupied=false;
-    window.scrollTo({top:scrollY,behavior:'instant'});
-    trigger.focus({preventScroll:true});
+    if(activated){
+      window.scrollTo({top:scrollY,behavior:'instant'});
+      trigger.focus({preventScroll:true});
+    }
   }
   closeButton.addEventListener('click',close,options);
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();},options);
@@ -106,9 +109,9 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     requested(active+(event.key==='ArrowRight'?1:-1));
   },options);
   document.body.append(dialog);
-  root.dataset.caseStudyActive='true';
-  dialog.showModal();
-  closeButton.focus();
+  dialog.classList.add('is-staging');
+  dialog.show();
+  signal.addEventListener('abort',close,{once:true,signal:life.signal});
 
   function position(highlight, animate=false) {
     const {clientWidth:width,clientHeight:height}=screen;
@@ -202,7 +205,8 @@ export async function openAppStudy(config, trigger, showroomBridge) {
   },options);
   try {
     const [deviceConfig,steps]=await Promise.all([loadJSON(config.device,life.signal),loadJSON(config.steps,life.signal)]);
-    if(closed)return;
+    signal.throwIfAborted();
+    track('data',1);
     data={...deviceConfig,steps};
     dialog.style.setProperty('--study-accent',data.accent);
     device.style.setProperty('--model-aspect',data.modelAspect);
@@ -219,16 +223,20 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     iframe.title=data.name+' guided demonstration';
     iframe.tabIndex=-1;
     iframe.setAttribute('aria-hidden','true');
-    iframe.src=new URL(data.demo,base);
+    const demoURL=new URL(data.demo,base);
+    demoURL.searchParams.set('deferInitialScreen','1');
+    iframe.src=demoURL;
     await new Promise((resolve,reject)=>{
       iframe.addEventListener('load',resolve,{once:true,...options});
       iframe.addEventListener('error',reject,{once:true,...options});
       life.signal.addEventListener('abort',reject,{once:true});
       screen.append(iframe);
     });
-    if(closed)return;
+    signal.throwIfAborted();
+    track('frame',1);
     adapter=await readyAdapter(iframe,life.signal);
     if(adapter?.version!==1)throw new Error('Presentation adapter unavailable');
+    track('handshake',1);
     spotlight=createSpotlight(screen, dialog);
     steps.forEach((step,index)=>{
       const button=document.createElement('button');
@@ -239,21 +247,39 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     });
     await adapter.apply(steps[0],{direction:'jump'});
     await iframe.contentDocument.fonts.ready;
-    if(closed)return;
+    track('fonts',1);
+    layout.hidden=false;
+    const images=[...iframe.contentDocument.images].filter(image=>{
+      const {top,bottom,width}=image.getBoundingClientRect();
+      return width>0&&bottom>0&&top<data.height;
+    });
+    let decoded=0;
+    await Promise.all(images.map(async image=>{
+      await image.decode();
+      signal.throwIfAborted();
+      track('images',++decoded/images.length);
+    }));
+    await yieldWork();
+    track('images',1,'Almost there…');
+    signal.throwIfAborted();
     text(steps[0]);
     renderControls();
-    loading.hidden=true;
-    layout.hidden=false;
-    position(steps[0].highlight);
-    if(model){
-      panel.inert=true;
-      mountingDevice=model.mount(screen,device);
-      await mountingDevice;
-      if(closed)return;
-      panel.inert=false;
-      lastGeometry='';
+    return {async activate(){
+      activated=true;
+      root.dataset.caseStudyActive='true';
+      dialog.close();
+      dialog.classList.remove('is-staging');
+      dialog.showModal();
       position(steps[0].highlight);
-    }
+      if(model){
+        panel.inert=true;
+        mountingDevice=model.mount(screen,device);
+        await mountingDevice;
+        if(closed)return;
+        panel.inert=false;
+        lastGeometry='';
+        position(steps[0].highlight);
+      }
     observer=new ResizeObserver(scheduleGeometry);
     observer.observe(screen);
     observer.observe(copy);
@@ -264,13 +290,9 @@ export async function openAppStudy(config, trigger, showroomBridge) {
     },options);
     window.addEventListener('orientationchange',scheduleGeometry,options);
     window.addEventListener('resize',scheduleGeometry,options);
-    next.focus({preventScroll:true});
+    },focus:()=>next.focus({preventScroll:true})};
   } catch(error) {
-    if(closed)return;
-    loading.textContent='The guided tour could not load.';
-    const retry=document.createElement('button');
-    retry.type='button';retry.textContent='Retry';
-    retry.addEventListener('click',()=>{close();openAppStudy(config,trigger,showroomBridge);},{once:true});
-    loading.append(retry);
+    await close();
+    throw error;
   }
 }

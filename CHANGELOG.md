@@ -1,5 +1,11 @@
 # Changelog
 
+## Case study loading — 2026-11-28
+
+- Show the project-colored Spotlight or Layers loader on the About click. Keep the portfolio visible under a translucent blur and track the actual artwork, fonts, texture uploads, iframe load and demo handshake.
+- Add cancellation and focus restoration, slow-load Continue, Retry and a Reduced Motion layout. Stage artwork preparation before handing the screen to the case study.
+- See `docs/case-study/LOADER_REPORT.md` for benchmark traces, screenshots and rollback. [PR #30](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/30)
+
 ## Tsero showroom tour refinements — 2026-11-28
 
 - Move the selected 3D phone into the composition-study stage and project the tour onto its live screen. Keep the existing step controls, copy and Grid entry.
