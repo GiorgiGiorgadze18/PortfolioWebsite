@@ -538,7 +538,7 @@ function bindDeliveryHandle(handle) {
   let down = 0;
   handle.addEventListener('pointerdown', event => {
     down = event.clientY;
-    handle.setPointerCapture(event.pointerId);
+    if (!presentation || event.isTrusted) handle.setPointerCapture(event.pointerId);
   });
   handle.addEventListener('pointerup', event => {
     if (down - event.clientY > 22) delivery();

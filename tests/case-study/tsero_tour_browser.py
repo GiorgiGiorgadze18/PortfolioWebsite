@@ -129,7 +129,7 @@ def dot_pairs(dialog):
 
 
 def run(browser, base, label, viewport, model=False):
-    page=browser.new_page(viewport=viewport,has_touch=model and viewport['width']<700)
+    page=browser.new_page(viewport=viewport,has_touch=viewport['width']<700)
     errors, unsafe = [], []
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('console',lambda message:errors.append(message.text) if message.type=='error' else None)
@@ -254,15 +254,20 @@ if __name__ == '__main__':
     Thread(target=server.serve_forever,daemon=True).start()
     base=f'http://127.0.0.1:{server.server_port}/'
     with sync_playwright() as playwright:
-        browser=playwright.chromium.launch(executable_path='/usr/bin/chromium',
-            args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         filters=os.environ.get('TSERO_TESTS','desktop,mobile,showroom').split(',')
         for label, viewport, model in [
             ('desktop',{'width':1440,'height':900},False),
             ('mobile',{'width':390,'height':844},False),
             ('showroom',{'width':390,'height':844},True),
         ]:
-            if label in filters:
+            if label not in filters:
+                continue
+            args=['--no-sandbox']
+            if model:
+                args+=['--use-angle=swiftshader','--enable-unsafe-swiftshader']
+            browser=playwright.chromium.launch(executable_path='/usr/bin/chromium',args=args)
+            try:
                 run(browser,base,label,viewport,model)
-        browser.close()
+            finally:
+                browser.close()
     server.shutdown()

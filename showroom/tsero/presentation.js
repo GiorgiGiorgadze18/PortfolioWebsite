@@ -199,13 +199,15 @@ export function installPresentation({app, screen, state, navigate, render, dishe
       } else if (!await back(step, previous)) {
         if (document.startViewTransition) {
           const transition = document.startViewTransition(() => restore(step, false));
-          await transition.finished;
+          const deadline = setTimeout(() => transition.skipTransition(), 600);
+          try { await transition.finished; }
+          finally { clearTimeout(deadline); }
         } else {
           restore(step, false);
           await app.animate([{opacity:.55}, {opacity:1}], {duration:200, easing:'ease-in-out'}).finished;
         }
       }
-      await settle([step.scrollTarget].filter(Boolean));
+      if (step.scrollTarget && !instant) await settle([step.scrollTarget]);
       await scroll(step, !instant);
       await settle([...(step.highlight.targets ?? []), step.highlight.arrow].filter(Boolean));
     } finally {
