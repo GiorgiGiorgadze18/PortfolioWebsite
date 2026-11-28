@@ -1,0 +1,174 @@
+{
+  "openMs": 5083,
+  "geometry": [
+    {
+      "step": 1,
+      "geometry": "PASS",
+      "visibleFrames": 0,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/01.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 2,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/02.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 3,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/03.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 4,
+      "geometry": "PASS",
+      "visibleFrames": 2,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/04.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 5,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/05.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 6,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/06.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 7,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/07.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 8,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/08.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 9,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/09.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 10,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/10.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 11,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/11.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 12,
+      "geometry": "PASS",
+      "visibleFrames": 3,
+      "backPixels": "FAIL",
+      "image": "docs/case-study/evidence/tsero/showroom/12.png",
+      "reverseMeanPixelDelta": 0.0,
+      "backState": "PASS"
+    },
+    {
+      "step": 13,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/13.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 14,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/14.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 15,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/15.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 16,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/16.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 17,
+      "geometry": "PASS",
+      "visibleFrames": 1,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/17.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 18,
+      "geometry": "PASS",
+      "visibleFrames": 6,
+      "backPixels": "PASS",
+      "image": "docs/case-study/evidence/tsero/showroom/18.png",
+      "backState": "PASS"
+    },
+    {
+      "step": 19,
+      "geometry": "PASS",
+      "visibleFrames": 0,
+      "backPixels": "NOT RUN",
+      "image": "docs/case-study/evidence/tsero/showroom/19.png"
+    }
+  ],
+  "dotPairs": "NOT RUN",
+  "unsafeRequests": [],
+  "errors": [],
+  "deviceModel": true,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "finishAndEscape": "PASS",
+  "keyboard": "PASS",
+  "fastClicks": "PASS"
+}

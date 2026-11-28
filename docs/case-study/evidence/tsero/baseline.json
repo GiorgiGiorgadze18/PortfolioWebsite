@@ -1,0 +1,22 @@
+{
+  "test": "Chromium, fresh local desktop page, elapsed from About click to content; old About dialogue versus new live 19-step tour. One run each.",
+  "openMs": {
+    "baseline": 297,
+    "tour": 1043
+  },
+  "standalonePixels": {
+    "home": {
+      "maxChannelDifference": 0,
+      "pixelIdentical": true
+    },
+    "quantity": {
+      "maxChannelDifference": 0,
+      "pixelIdentical": true
+    },
+    "checkout": {
+      "maxChannelDifference": 0,
+      "pixelIdentical": true
+    }
+  },
+  "errors": []
+}
