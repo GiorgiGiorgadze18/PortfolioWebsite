@@ -1,5 +1,10 @@
 # Changelog
 
+## Tsero spotlight frame refinement — 2026-11-28
+
+- Draw a solid brand-color frame with pixel-aligned dark keylines, restrained glow and whole-screen corner brackets.
+- Acquire and release highlights from the same SVG geometry as the scrim aperture. Preserve the tour's existing routes, steps and app motion. [PR #31](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/31)
+
 ## Case study loading — 2026-11-28
 
 - Show the project-colored Spotlight or Layers loader on the About click. Keep the portfolio visible under a translucent blur and track the actual artwork, fonts, texture uploads, iframe load and demo handshake.

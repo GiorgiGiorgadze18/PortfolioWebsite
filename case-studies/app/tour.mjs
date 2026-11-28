@@ -1,5 +1,5 @@
 import {yieldWork} from '../shared/loading-work.mjs';
-import {createSpotlight} from './spotlight.mjs?v=20261128-live-tour';
+import {createSpotlight} from './spotlight.mjs?v=20261128-highlight-lock';
 
 const base = new URL('../../', import.meta.url);
 const loadJSON = async (path, signal) => {
@@ -13,7 +13,7 @@ function loadStyles() {
   return styles??=new Promise((resolve,reject)=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href=new URL('css/app-case-study.css?v=20261128-loaders',base);
+    link.href=new URL('css/app-case-study.css?v=20261128-highlight-lock',base);
     link.onload=resolve;
     link.onerror=()=>{styles=null;link.remove();reject(new Error('Tour styles are unavailable'));};
     document.head.append(link);
@@ -78,6 +78,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     clearTimeout(scrollTimer);
     cancelAnimationFrame(updateFrame);
     observer?.disconnect();
+    if(activated)await spotlight?.clear({closing:true});
     spotlight?.dispose();
     dialog.close();
     dialog.remove();
@@ -129,7 +130,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     const signature=JSON.stringify([highlight,rectangles,width,height,arrowLayout]);
     if(signature===lastGeometry&&!animate)return;
     lastGeometry=signature;
-    spotlight.set(highlight,rectangles,viewport.width,viewport.height,radius,animate&&!motion.matches);
+    spotlight.set(highlight,rectangles,viewport.width,viewport.height,radius,animate,motion.matches);
     const arrow=highlight.arrow&&adapter.geometry([highlight.arrow])[0];
     spotlight.point(copy,arrow,viewport.width,viewport.height,animate&&!motion.matches);
     device.toggleAttribute('data-glow',highlight.mode==='device');
@@ -165,13 +166,13 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
   }
   async function requested(index, jump=false) {
     if(!data||closed||index<0||index>=data.steps.length||index===active)return;
-    if(busy){if(jump)queued=index;return;}
+    if(busy){spotlight.commit();if(jump)queued=index;return;}
     busy=true;
     $('.app-study-error').textContent='';
     dialog.setAttribute('aria-busy','true');
     const old=data.steps[active], step=data.steps[index];
     try{
-      await spotlight.clear(!motion.matches);
+      await spotlight.clear();
       if(closed)return;
       await adapter.apply(step,{direction:jump?'jump':index>active?'next':'previous',previous:old});
       if(closed)return;
@@ -199,7 +200,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
   }
   previous.addEventListener('click',()=>requested(active-1),options);
   next.addEventListener('click',()=>{
-    if(busy)return;
+    if(busy){spotlight.commit();return;}
     if(active===data.steps.length-1)close();
     else requested(active+1);
   },options);
@@ -209,6 +210,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     track('data',1);
     data={...deviceConfig,steps};
     dialog.style.setProperty('--study-accent',data.accent);
+    dialog.style.setProperty('--cs-accent',data.accent);
     device.style.setProperty('--model-aspect',data.modelAspect);
     screen.style.setProperty('--demo-width',data.width+'px');
     screen.style.setProperty('--demo-height',data.height+'px');
