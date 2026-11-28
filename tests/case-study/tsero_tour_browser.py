@@ -30,14 +30,14 @@ def measure(page, dialog, frame, step):
     expect(screen.locator('.app-study-spotlight')).to_have_attribute('data-mode', mode)
     shapes = screen.locator('.app-study-glows g:not([display=none]) > .app-study-glow-border').evaluate_all(
         'paths=>paths.map(el=>Object.assign({},el.dataset))')
-    assert screen.locator('mask').get_attribute('x') == '0'
-    assert screen.locator('mask').get_attribute('y') == '0'
+    assert screen.locator('mask[maskContentUnits]').get_attribute('x') == '0'
+    assert screen.locator('mask[maskContentUnits]').get_attribute('y') == '0'
     if mode == 'device':
         assert not shapes
         return 0
     if mode == 'page':
         assert len(shapes) == 1 and shapes[0]['target'] == 'screen'
-        assert screen.locator('svg > rect[mask]').get_attribute('opacity') == '0'
+        assert screen.locator('.app-study-spotlight > rect[mask]').get_attribute('opacity') == '0'
         return 1
     target_names = step['highlight']['targets']
     targets = frame.locator('html').evaluate('''(root,names)=>names.flatMap(name=>
@@ -75,7 +75,7 @@ def measure(page, dialog, frame, step):
     if step['id'] == 7:
         target=frame.locator('[data-cs=dish-add-button]').first.bounding_box()
         dialog_pos=dialog.bounding_box()
-        arrow=dialog.locator('.app-study-arrow > path')
+        arrow=dialog.locator('.app-study-arrow > path[marker-end]')
         endpoint=arrow.evaluate("e=>{const point=e.getPointAtLength(e.getTotalLength());return [point.x,point.y]}")
         assert abs(endpoint[0]+dialog_pos['x']-target['x']-target['width']-7) <= 2
         assert abs(endpoint[1]+dialog_pos['y']-target['y']-target['height']/2) <= 2
@@ -93,8 +93,7 @@ def screen_pixels(screen):
 def stable(dialog, number):
     expect(dialog.locator('.app-study-number')).to_have_text(f'{number:02} / 19', timeout=10000)
     expect(dialog).not_to_have_attribute('aria-busy','true')
-    dialog.evaluate('''async el=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        await new Promise(resolve=>setTimeout(resolve,520));}''')
+    expect(dialog.locator('.app-study-spotlight')).to_have_attribute('data-motion','idle')
 
 
 def dot_pairs(dialog):

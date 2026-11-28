@@ -44,11 +44,16 @@
 }
 .app-study-screen iframe { width:var(--demo-width); height:var(--demo-height); display:block; border:0; transform:scale(var(--screen-scale-x,1),var(--screen-scale-y,1)); transform-origin:top left; pointer-events:none; }
 .app-study-spotlight { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; color:var(--study-accent); }
-.app-study-glow-border, .app-study-inner-glow { fill:none; stroke:currentColor; }
-.app-study-glow-border { stroke-width:1; filter:drop-shadow(0 0 12px color-mix(in srgb, var(--study-accent) 30%, transparent)); }
-.app-study-inner-glow { opacity:.35; }
-.app-study-arrow { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; color:var(--study-accent); overflow:visible; }
-.app-study-arrow > path { fill:none; stroke:currentColor; stroke-width:2; }
+/* Opaque accent strokes sit between the two dark 1px rails. */
+.app-study-glow-border, .app-study-inner-glow, .app-study-outer-glow,
+.app-study-lock-ring, .app-study-bracket { fill:none; stroke:currentColor; }
+.app-study-frame-key { fill:none; stroke:#060a14; shape-rendering:crispEdges; }
+.app-study-inner-glow { opacity:.30; }
+.app-study-outer-glow { opacity:.20; stroke-width:4; filter:blur(3.5px); }
+.app-study-lock-ring { stroke-width:1.5; }
+.app-study-arrow { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; color:var(--cs-accent,var(--study-accent)); overflow:visible; }
+.app-study-arrow > path { fill:none; stroke:currentColor; stroke-width:2.5; }
+.app-study-arrow > .app-study-arrow-key { stroke:#060a14; stroke-width:4.5; opacity:.85; }
 .app-study-panel { min-width:0; display:grid; gap:12px; }
 .app-study-number { color:#b9c3d9; font-variant-numeric:tabular-nums; font-size:.82rem; letter-spacing:.1em; }
 .app-study-copy { height:clamp(160px, 26svh, 244px); overflow:auto; scrollbar-width:none; }
@@ -106,8 +111,6 @@
 }
 .app-study-live .app-study-screen:not([data-projected]) { visibility:hidden; }
 .app-study-screen { clip-path:inset(0 round var(--screen-radius,28px)); background:#080d18; }
-.app-study-inner-glow { opacity:.18; }
-.app-study-target-fill { fill:#230a0e; opacity:.17; }
 @media(max-width:820px) {
   .app-study-live { --live-screen-height:min(47svh,395px); }
   .app-study-live .app-study-panel { padding:10px; }
