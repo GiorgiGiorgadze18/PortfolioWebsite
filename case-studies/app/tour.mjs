@@ -89,7 +89,12 @@ export async function openAppStudy(config, trigger, showroomBridge) {
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();},options);
   dialog.addEventListener('click',event=>{if(event.target===dialog)close();},options);
   dialog.addEventListener('keydown',event=>{
-    if(event.key==='Escape'){event.preventDefault();close();return;}
+    if(event.key==='Escape'){
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
     if(!adapter||!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();
     requested(active+(event.key==='ArrowRight'?1:-1));

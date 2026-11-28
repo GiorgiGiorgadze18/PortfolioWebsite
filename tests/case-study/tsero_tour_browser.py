@@ -78,6 +78,7 @@ def measure(page, dialog, frame, step):
         endpoint=arrow.evaluate("e=>{const point=e.getPointAtLength(e.getTotalLength());return [point.x,point.y]}")
         assert abs(endpoint[0]+dialog_pos['x']-target['x']-target['width']/2) <= 2
         assert abs(endpoint[1]+dialog_pos['y']-target['y']-target['height']/2) <= 2
+        assert abs(endpoint[1]+dialog_pos['y']-target['y']-target['height']/2) <= 2
     return len(shapes)
 
 
@@ -129,7 +130,9 @@ def dot_pairs(dialog):
 
 
 def run(browser, base, label, viewport, model=False):
-    page=browser.new_page(viewport=viewport,has_touch=viewport['width']<700)
+    pair_only=os.environ.get('TSERO_ONLY_PAIRS')=='1'
+    page=browser.new_page(viewport=viewport,has_touch=viewport['width']<700,
+                          reduced_motion='reduce' if pair_only else 'no-preference')
     errors, unsafe = [], []
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.on('console',lambda message:errors.append(message.text) if message.type=='error' else None)
@@ -174,8 +177,7 @@ def run(browser, base, label, viewport, model=False):
     folder=ROOT/label
     folder.mkdir(exist_ok=True)
 
-    if os.environ.get('TSERO_ONLY_PAIRS')=='1':
-        page.emulate_media(reduced_motion='reduce')
+    if pair_only:
         count=dot_pairs(dialog)
         result={'dotPairs':count,'unsafeRequests':unsafe,'errors':errors}
         assert not unsafe and not errors, result
