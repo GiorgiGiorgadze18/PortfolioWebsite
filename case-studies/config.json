@@ -31,7 +31,7 @@
   "appTours": {
     "tsero": {
       "projectId": "tsero",
-      "published": false,
+      "published": true,
       "title": "Tsero App",
       "device": "case-studies/projects/tsero/device.json",
       "steps": "case-studies/projects/tsero/steps.json"
