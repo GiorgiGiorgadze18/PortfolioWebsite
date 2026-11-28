@@ -4,7 +4,7 @@
 
 - Add a 19-step Tsero About tour with English and Georgian step data, real demo actions, keyboard navigation and SVG spotlights positioned from the app DOM.
 - Publish the tour through the existing Tsero About button. The existing 3D phone and the Grid fallback share the same steps. Payment and order actions use local sample state.
-- See `docs/case-study/TSERO_GUIDED_REPORT.md` for evidence and rollback.
+- See `docs/case-study/TSERO_GUIDED_REPORT.md` for evidence and rollback. [PR #28](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/28)
 
 
 ## Showroom and Case Study polish — 2026-11-28
