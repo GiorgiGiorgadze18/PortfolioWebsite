@@ -1,5 +1,11 @@
 # Changelog
 
+## MeeTab guided case study — 2026-11-29
+
+- Open a 20-step, English/Georgian MeeTab tour from About in the 3D showroom and Grid view. The existing tablet moves into a landscape presentation using the shared app tour.
+- Drive the real local MeeTab demo with fixed sample meetings and weather, native navigation and panel swipe, and DOM-measured spotlights. The tour introduces the booking controls with network and booking actions disabled.
+- Add Playwright acceptance coverage for geometry, contrast, reversible navigation, camera restoration and network isolation.
+
 ## Tsero spotlight frame refinement — 2026-11-28
 
 - Draw a solid brand-color frame with pixel-aligned dark keylines, restrained glow and whole-screen corner brackets.

@@ -5,5 +5,10 @@
   "type": "tablet",
   "loader": "spotlight",
   "modelAspect": 1.515650741350906,
-  "cover": "assets/meetab-preview.jpg"
+  "cover": "assets/meetab-preview.jpg",
+  "width": 1280,
+  "height": 800,
+  "screenRadius": 44,
+  "demo": "showroom/meetab-demo.html?presentation=1",
+  "adapter": "meetab"
 }

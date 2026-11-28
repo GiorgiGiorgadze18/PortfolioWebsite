@@ -26,6 +26,22 @@
       "status": "prototype"
     },
     {
+      "id": "meetab-guided-demo",
+      "claim": "MeeTab is a meeting-room tablet app. The portfolio tour uses the local demo and sample room, meetings and weather. Account access is disabled in this demo.",
+      "status": "prototype",
+      "evidence": [
+        {
+          "path": "showroom/meetab-demo.html"
+        },
+        {
+          "path": "showroom/SOURCE.json"
+        },
+        {
+          "source": "MeeTab guided case study brief, sections 0 and 4"
+        }
+      ]
+    },
+    {
       "id": "graphics-jbl",
       "claim": "JBL artwork source is present at 2480x3508.",
       "evidence": [

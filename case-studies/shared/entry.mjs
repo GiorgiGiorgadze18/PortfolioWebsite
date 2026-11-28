@@ -176,14 +176,23 @@ function appTour(id){
 }
 function showAppTour(tour,control){
  const slug=tour.projectId;
+ const started=performance.now();
  runLoader(control,projectAppearance(slug,appearances.get(slug)),async context=>{
   const track=progressTracker(context.report,{manifest:.1,module:.1,data:.16,frame:.27,handshake:.18,fonts:.09,images:.1});
   await readAppearance(slug,context);
   track('manifest',1,'Preparing the demo…');
-  const {openAppStudy}=await import('../app/tour.mjs?v=20261128-highlight-lock');
+  const {openAppStudy}=await import('../app/tour.mjs?v=20261129-meetab');
   context.signal.throwIfAborted();
   track('module',1);
-  return openAppStudy(tour,control,control===trigger?showroomBridge:null,{signal:context.signal,track});
+  const presentation=await openAppStudy(tour,control,control===trigger?showroomBridge:null,{signal:context.signal,track});
+  if(!presentation||slug!=='jbl')return presentation;
+  return {...presentation,focus(){
+   presentation.focus();
+   if(document.querySelector('.app-study[data-device=tablet][open]')){
+    performance.clearMeasures('meetab-tour-open');
+    performance.measure('meetab-tour-open',{start:started,end:performance.now()});
+   }
+  }};
  });
 }
 function showAppDetails(id,control){

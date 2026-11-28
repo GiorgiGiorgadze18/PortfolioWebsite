@@ -40,6 +40,13 @@
       "title": "Tsero App",
       "device": "case-studies/projects/tsero/device.json",
       "steps": "case-studies/projects/tsero/steps.json"
+    },
+    "jbl": {
+      "projectId": "jbl",
+      "published": true,
+      "title": "MeeTab",
+      "device": "case-studies/projects/meetab/device.json",
+      "steps": "case-studies/projects/meetab/steps.json"
     }
   }
 }

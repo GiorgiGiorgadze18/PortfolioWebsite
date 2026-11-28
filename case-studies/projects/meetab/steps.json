@@ -1,0 +1,342 @@
+[
+  {
+    "id": "intro",
+    "title": "Meet MeeTab",
+    "body": "MeeTab runs on a tablet at a meeting room’s door. It shows whether the room is free, what’s on today, and lets people check the calendar or book the room. This demo uses sample data.",
+    "ka": {
+      "title": "გაიცანი MeeTab",
+      "body": "MeeTab შეხვედრის ოთახის კართან დამონტაჟებულ პლანშეტზე მუშაობს. აქ ჩანს, თავისუფალია თუ არა ოთახი და რა შეხვედრებია დღეს დაგეგმილი. შეგიძლია კალენდრის ნახვა და ოთახის დაჯავშნა. დემო სანიმუშო მონაცემებს იყენებს."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "device",
+      "targets": []
+    }
+  },
+  {
+    "id": "home",
+    "title": "Home page",
+    "body": "The main page puts the key information about the room in one place.",
+    "ka": {
+      "title": "მთავარი გვერდი",
+      "body": "ოთახის შესახებ მთავარი ინფორმაცია აქ ერთ ადგილასაა."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    }
+  },
+  {
+    "id": "navigation",
+    "title": "Navigation bar",
+    "body": "Use this bar to go to Home, Calendar, or Room Booking.",
+    "ka": {
+      "title": "ნავიგაციის ზოლი",
+      "body": "ამ ზოლიდან გადახვალ მთავარ გვერდზე, კალენდარში ან ოთახის დასაჯავშნად."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "nav-bar"
+      ]
+    }
+  },
+  {
+    "id": "logos",
+    "title": "Logos area",
+    "body": "MeeTab’s logo appears here, next to the space for the client company’s logo.",
+    "ka": {
+      "title": "ლოგოების ადგილი",
+      "body": "აქ ჩანს MeeTab-ის ლოგო. მის გვერდით დამკვეთი კომპანიის ლოგოს ადგილია."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "meetab-logo",
+        "company-logo-slot"
+      ]
+    }
+  },
+  {
+    "id": "room",
+    "title": "Room name",
+    "body": "Each room has its own name. This one is called MeeTab Demo.",
+    "ka": {
+      "title": "ოთახის სახელი",
+      "body": "შეხვედრის თითოეულ ოთახს თავისი სახელი აქვს. ამ ოთახს MeeTab Demo ჰქვია."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "room-name"
+      ]
+    }
+  },
+  {
+    "id": "status",
+    "title": "Room status",
+    "body": "See whether the room is free or occupied. When it’s occupied, the current meeting is labeled here.",
+    "ka": {
+      "title": "ოთახის სტატუსი",
+      "body": "აქ ჩანს, თავისუფალია თუ დაკავებული ოთახი. თუ ოთახი დაკავებულია, აქვე ჩანს წარწერა „ახლანდელი შეხვედრა“."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "status-busy",
+        "current-meeting-label"
+      ]
+    }
+  },
+  {
+    "id": "meeting",
+    "title": "Current meeting info",
+    "body": "See the meeting title, its start and end times, and who organized it.",
+    "ka": {
+      "title": "ახლანდელი შეხვედრის ინფორმაცია",
+      "body": "აქ ჩანს შეხვედრის დასახელება, დაწყებისა და დასრულების დრო და ორგანიზატორი."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "current-meeting-info"
+      ]
+    }
+  },
+  {
+    "id": "support",
+    "title": "IT support",
+    "body": "This button requests IT help for this room.",
+    "ka": {
+      "title": "IT დახმარება",
+      "body": "ამ ღილაკით ამ ოთახისთვის IT დახმარებას ითხოვ."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "it-support-button"
+      ]
+    }
+  },
+  {
+    "id": "settings",
+    "title": "Settings",
+    "body": "Open the app’s settings from here.",
+    "ka": {
+      "title": "პარამეტრები",
+      "body": "აქედან აპის პარამეტრებს გახსნი."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "settings-button"
+      ]
+    }
+  },
+  {
+    "id": "clock",
+    "title": "Clock panel",
+    "body": "The panel shows the synchronized time, weekday, and date.",
+    "ka": {
+      "title": "საათის პანელი",
+      "body": "პანელზე ჩანს სინქრონიზებული დრო, კვირის დღე და თარიღი."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "clock-panel"
+      ]
+    }
+  },
+  {
+    "id": "upcoming",
+    "title": "Upcoming meetings",
+    "body": "See which meetings are coming up and check their details.",
+    "ka": {
+      "title": "მომდევნო შეხვედრები",
+      "body": "აქ ნახავ, რა შეხვედრებია დაგეგმილი და გაეცნობი მათ დეტალებს."
+    },
+    "route": "home",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "upcoming-meetings"
+      ]
+    }
+  },
+  {
+    "id": "calendar",
+    "title": "Calendar page",
+    "body": "The calendar shows all the meetings scheduled for the day.",
+    "ka": {
+      "title": "კალენდარი",
+      "body": "კალენდარში მოცემული დღის ყველა დაგეგმილი შეხვედრა ჩანს."
+    },
+    "route": "cal",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "calendar-grid"
+      ]
+    }
+  },
+  {
+    "id": "weather",
+    "title": "Weather panel",
+    "body": "See the date, time, and weather conditions, including temperature, rain chance, and wind.",
+    "ka": {
+      "title": "ამინდის პანელი",
+      "body": "აქ ჩანს თარიღი, დრო და ამინდი, მათ შორის ტემპერატურა, ნალექის ალბათობა და ქარის სიჩქარე."
+    },
+    "route": "cal",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "weather-summary"
+      ]
+    }
+  },
+  {
+    "id": "forecast",
+    "title": "Forecast and Today",
+    "body": "The cards show the coming days. Select Today to see the forecast for the next few hours.",
+    "ka": {
+      "title": "პროგნოზი და „დღევანდელი“",
+      "body": "ბარათებზე მომდევნო დღეების ამინდია. ღილაკით „დღევანდელი“ უახლოესი საათების პროგნოზს ნახავ."
+    },
+    "route": "cal",
+    "panelState": "open",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "wx-today-button",
+        "wx-forecast-cells"
+      ]
+    }
+  },
+  {
+    "id": "booking",
+    "title": "Booking page",
+    "body": "This is where you set up a room booking.",
+    "ka": {
+      "title": "ოთახის დაჯავშნის გვერდი",
+      "body": "ამ გვერდზე ოთახის დასაჯავშნად საჭირო მონაცემებს ავსებ."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "page",
+      "targets": []
+    }
+  },
+  {
+    "id": "booking-details",
+    "title": "Meeting name and status",
+    "body": "Enter the meeting name, then choose whether it’s normal or urgent.",
+    "ka": {
+      "title": "შეხვედრის დასახელება და სტატუსი",
+      "body": "ჩაწერე შეხვედრის დასახელება და მიუთითე სტატუსი: ნორმალური ან ურგენტული."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "booking-title",
+        "booking-status"
+      ]
+    }
+  },
+  {
+    "id": "booking-people",
+    "title": "Author and guests",
+    "body": "The Author field shows the room name in this demo. Use Guests to set how many guests are coming.",
+    "ka": {
+      "title": "ავტორი და სტუმრები",
+      "body": "დემოში „ავტორის“ ველში ოთახის სახელი ჩანს. „სტუმრების“ ველში სტუმრების რაოდენობას უთითებ."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "booking-author",
+        "booking-guests"
+      ]
+    }
+  },
+  {
+    "id": "booking-time",
+    "title": "Duration and timing",
+    "body": "Choose a duration. Start and End Time shows when the booking begins and ends.",
+    "ka": {
+      "title": "ხანგრძლივობა და დრო",
+      "body": "აირჩიე ხანგრძლივობა. ველში „დაწყება/დასრულების დრო“ ჩანს, როდის იწყება და მთავრდება ჯავშანი."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "booking-duration",
+        "booking-time"
+      ]
+    }
+  },
+  {
+    "id": "booking-slots",
+    "title": "Free time",
+    "body": "When the room is busy, choose an available start time from the suggested slots.",
+    "ka": {
+      "title": "თავისუფალი დრო",
+      "body": "თუ ოთახი დაკავებულია, შემოთავაზებული ვარიანტებიდან აირჩიე თავისუფალი დრო."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "booking-slots"
+      ]
+    }
+  },
+  {
+    "id": "book",
+    "title": "Book button",
+    "body": "After you fill in the fields, the Book button reserves the room.",
+    "ka": {
+      "title": "ღილაკი „დაჯავშნე“",
+      "body": "ველების შევსების შემდეგ ღილაკით „დაჯავშნე“ ოთახს დაჯავშნი."
+    },
+    "route": "book",
+    "panelState": "closed",
+    "highlight": {
+      "mode": "targets",
+      "targets": [
+        "booking-submit"
+      ]
+    }
+  }
+]
