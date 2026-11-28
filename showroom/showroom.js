@@ -1054,12 +1054,20 @@ function setupInteraction(){
 }
 
 
+async function appDevice(projectId){
+ if(selected?.id!==projectId||state!=='focus'||graphicsUnavailable||!focusRenderer)return null;
+ const {captureDevice}=await import('../case-studies/app/device-model.mjs');
+ const device=displayItems.get(projectId);
+ return captureDevice({THREE,renderer:focusRenderer,scene,camera,device,activeLayer:ACTIVE_LAYER,
+  radius:screenRadius(device.screenDimensions.w,device.screenDimensions.h,selected)});
+}
+
 function installCaseStudySurface(){
  let caseProjectId='jbl-artwork';const target=()=>displayItems.get(selected?.id||caseProjectId).group;
  let layerRequest=0;
  const capture=()=>({position:target().position.toArray(),rotation:[target().rotation.x,target().rotation.y,target().rotation.z],scale:target().scale.toArray(),camera:camera.position.toArray(),cameraRotation:[camera.rotation.x,camera.rotation.y,camera.rotation.z],zoom:camera.zoom,aspect:camera.aspect,fov:camera.fov,cameraOffsets:camera.view?.enabled?[camera.view.offsetX/camera.view.fullWidth,camera.view.offsetY/camera.view.fullHeight]:[0,0]});
  caseSurface=createSurfaceTransition({capture,reduced:motionReduced,apply(pose){const g=target();g.position.fromArray(pose.position);g.rotation.set(...pose.rotation);g.scale.fromArray(pose.scale);camera.position.fromArray(pose.camera);camera.rotation.set(...pose.cameraRotation);camera.zoom=pose.zoom;if(pose.cameraOffsets.some(v=>v!==0))camera.setViewOffset(sceneHost.clientWidth,sceneHost.clientHeight,pose.cameraOffsets[0]*sceneHost.clientWidth,pose.cameraOffsets[1]*sceneHost.clientHeight,sceneHost.clientWidth,sceneHost.clientHeight);else camera.clearViewOffset();camera.aspect=sceneHost.clientWidth/Math.max(1,sceneHost.clientHeight);camera.fov=pose.fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);backdropSettlesAt=performance.now()+100;}});
- registerShowroomBridge({get status(){return caseSurface.status;},inspect:caseSurface.inspect,enter(slug='jbl-artwork'){if(selected?.id!==slug||selected.category!=='graphics'||state!=='focus'||movingTween)return Promise.resolve(false);caseProjectId=slug;return caseSurface.enter({holdPose:true});},async loadLayers(signal){const request=++layerRequest;const stage=await loadWebGLLayers({THREE,device:displayItems.get(caseProjectId),camera,layer:ACTIVE_LAYER,signal,warmTexture:texture=>focusRenderer.initTexture(texture),baseURL:new URL('../case-studies/projects/'+caseProjectId+'/',import.meta.url)});if(graphicsUnavailable||signal?.aborted||request!==layerRequest){stage.dispose();throw Error('Showroom unavailable');}caseLayers=stage;},
+ registerShowroomBridge({appDevice,get status(){return caseSurface.status;},inspect:caseSurface.inspect,enter(slug='jbl-artwork'){if(selected?.id!==slug||selected.category!=='graphics'||state!=='focus'||movingTween)return Promise.resolve(false);caseProjectId=slug;return caseSurface.enter({holdPose:true});},async loadLayers(signal){const request=++layerRequest;const stage=await loadWebGLLayers({THREE,device:displayItems.get(caseProjectId),camera,layer:ACTIVE_LAYER,signal,warmTexture:texture=>focusRenderer.initTexture(texture),baseURL:new URL('../case-studies/projects/'+caseProjectId+'/',import.meta.url)});if(graphicsUnavailable||signal?.aborted||request!==layerRequest){stage.dispose();throw Error('Showroom unavailable');}caseLayers=stage;},
  setProgress(p,rect){caseLayers?.seek(p,rect);},
  get layers(){return caseLayers;},
  resources(){return {textures:renderer.info.memory.textures+focusRenderer.info.memory.textures,geometries:renderer.info.memory.geometries+focusRenderer.info.memory.geometries};},

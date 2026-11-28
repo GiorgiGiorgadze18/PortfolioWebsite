@@ -1,0 +1,88 @@
+{
+  "browser": "Playwright WebKit",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "view": "Grid",
+  "routeSteps": [
+    {
+      "step": 1,
+      "route": "home"
+    },
+    {
+      "step": 2,
+      "route": "home"
+    },
+    {
+      "step": 3,
+      "route": "home"
+    },
+    {
+      "step": 4,
+      "route": "home"
+    },
+    {
+      "step": 5,
+      "route": "home"
+    },
+    {
+      "step": 6,
+      "route": "restaurant"
+    },
+    {
+      "step": 7,
+      "route": "restaurant"
+    },
+    {
+      "step": 8,
+      "route": "cart"
+    },
+    {
+      "step": 9,
+      "route": "cart"
+    },
+    {
+      "step": 10,
+      "route": "payment"
+    },
+    {
+      "step": 11,
+      "route": "payment"
+    },
+    {
+      "step": 12,
+      "route": "payment"
+    },
+    {
+      "step": 13,
+      "route": "order"
+    },
+    {
+      "step": 14,
+      "route": "order"
+    },
+    {
+      "step": 15,
+      "route": "profile"
+    },
+    {
+      "step": 16,
+      "route": "profile"
+    },
+    {
+      "step": 17,
+      "route": "profile"
+    },
+    {
+      "step": 18,
+      "route": "profile"
+    },
+    {
+      "step": 19,
+      "route": "home"
+    }
+  ],
+  "finishRestoresAboutFocus": "PASS",
+  "consoleErrors": []
+}

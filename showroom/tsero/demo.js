@@ -23,9 +23,13 @@ const state = {
   cartBack: 'home', address: '', orders: [], name: 'George Giorgadze', avatar: '',
 };
 const params = new URLSearchParams(location.search);
+const presentation = params.get('presentation') === '1';
 app.classList.toggle('hide-chrome', params.get('chrome') === 'off');
 let disposeMap = null;
 let dialogCount = 0;
+
+const presentationScreens = {home:'home-page', restaurant:'restaurant-page', cart:'cart-page',
+  payment:'checkout-page', order:'tracking-page', profile:'profile-page'};
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -50,7 +54,7 @@ function imageButton(file, label, action, className = '', value = '') {
 }
 
 function iconButton(name, label, action, value = '') {
-  return `<button type="button" class="icon-button" data-action="${action}" data-value="${escapeHTML(value)}" aria-label="${escapeHTML(label)}">${icon(name)}</button>`;
+  return `<button type="button" class="icon-button" data-action="${action}" data-value="${escapeHTML(value)}" ${action === 'filters' ? 'data-cs="filter-button"' : ''} aria-label="${escapeHTML(label)}">${icon(name)}</button>`;
 }
 
 function header(title, back = 'home', right = '') {
@@ -70,16 +74,16 @@ function activeTab(page) {
   return tabs.some(([tab]) => tab === page) ? page : '';
 }
 
-function navigate(page, {preserveScroll = false} = {}) {
+function navigate(page, {preserveScroll = false, animate = true, deriveCartBack = true} = {}) {
   const previous = state.page;
-  if (page === 'cart' && !['cart', 'payment', 'success'].includes(previous)) {
+  if (deriveCartBack && page === 'cart' && !['cart', 'payment', 'success'].includes(previous)) {
     state.cartBack = previous === 'restaurant' ? 'restaurant' : 'home';
   }
   state.page = page;
-  render(preserveScroll);
+  render(preserveScroll, animate);
 }
 
-function render(preserveScroll) {
+function render(preserveScroll, animate = true) {
   disposeMap?.();
   disposeMap = null;
   const scrollY = preserveScroll ? screen.scrollTop : 0;
@@ -90,9 +94,10 @@ function render(preserveScroll) {
   app.classList.toggle('light-status', red || page === 'home');
   app.classList.toggle('has-dock', Boolean(tab));
   screen.className = `screen page-${page}`;
+  if (presentation) screen.dataset.cs = presentationScreens[page] ?? page;
   screen.innerHTML = screens[page]();
   screen.scrollTop = scrollY;
-  if (!preserveScroll) {
+  if (!preserveScroll && animate) {
     screen.animate([{opacity: .65, transform: 'translateX(9px)'}, {opacity: 1, transform: 'translateX(0)'}],
       {duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200, easing: 'ease-out'});
   }
@@ -181,7 +186,7 @@ function home() {
     ${image('logo_bird_white.png', 'Tsero', 'hero-logo')}
     <div class="search-box">
       <span class="search-icon">${icon('search')}</span>
-      <input type="search" id="search" aria-label="Search menu" placeholder="Search..." autocomplete="off"
+      <input type="search" id="search" data-cs="search-field" aria-label="Search menu" placeholder="Search..." autocomplete="off"
         value="${escapeHTML(state.query)}">
       ${iconButton('filter', 'Filter by category', 'filters')}
     </div>
@@ -197,12 +202,12 @@ function homeContent() {
           `<button class="category" type="button" data-action="category" data-value="${category}">
             ${image(categoryPhotos[category])}<span>${category}</span></button>`).join('')}
       </div>
-      <div class="content featured">
+      <div class="content featured" data-cs="restaurant-list">
         ${imageButton('food_offer.png', 'Food menu offer', 'venue', 'offer', 'ori')}
         <h2>Restaurants in Tbilisi</h2>
-        ${venues.map(venue => `<button type="button" class="restaurant-card" data-action="venue"
+        ${venues.map((venue, index) => `<button type="button" class="restaurant-card" data-cs="restaurant-card" data-action="venue"
           data-value="${venue.id}" aria-label="Open ${escapeHTML(venue.name)} menu">
-          ${image(venue.photo)}
+          ${index ? image(venue.photo) : image(venue.photo).replace('<img ', '<img data-cs="first-restaurant-photo" ')}
           <span class="restaurant-info"><span><strong>${venue.name}</strong><small>${locationText(venue)}</small></span>
             <span class="rating">★ ${venue.rating}</span></span>
         </button>`).join('')}
@@ -234,7 +239,7 @@ function photoButton(dish) {
 function quantityButton(dish) {
   const saved = state.cart.has(dish.id);
   return imageButton(saved ? 'saved_mark.png' : 'add_mark.png', `Select quantity for ${dish.name}`,
-    'quantity', 'quantity-button', dish.id);
+    'quantity', 'quantity-button', dish.id).replace('<button ', '<button data-cs="dish-add-button" ');
 }
 
 function resultCard(dish) {
@@ -251,7 +256,7 @@ function resultCard(dish) {
 }
 
 function products(items) {
-  return `<div class="shelf products">${items.map(dish => `<article class="product">
+  return `<div class="shelf products">${items.map(dish => `<article class="product" data-cs="dish-card">
     ${photoButton(dish)}<div class="product-meta">
       <strong>${dish.name}</strong><b>${price(dish.cents)}${dish.category === 'Khinkali' ? ' / 1PC' : ''}</b>
       <small>${dish.rating}★</small>${quantityButton(dish)}
@@ -283,7 +288,7 @@ function total(lines = selectedLines()) {
 
 function cart() {
   return `${header('My Cart', state.cartBack)}<div class="content cart-content">
-    ${state.cart.size ? `${[...state.cart.values()].map(({dish, quantity, selected}) => `<article class="cart-line">
+    ${state.cart.size ? `${[...state.cart.values()].map(({dish, quantity, selected}) => `<article class="cart-line" data-cs="cart-item">
       ${photoButton(dish)}
       <button type="button" class="cart-item" data-action="quantity" data-value="${dish.id}"
         aria-label="Edit ${quantity} ${escapeHTML(dish.name)}">
@@ -294,7 +299,7 @@ function cart() {
         aria-pressed="${selected}" aria-label="${selected ? 'Exclude' : 'Include'} ${escapeHTML(dish.name)}"><span>${selected ? '✓' : ''}</span></button>
     </article>`).join('')}
     <p class="cart-total">${total() ? `Total&nbsp; ${price(total())}` : 'Select items to continue'}</p>
-    <div class="checkout-slider" ${total() ? '' : 'aria-disabled="true"'}>
+    <div class="checkout-slider" data-cs="swipe-to-buy" ${total() ? '' : 'aria-disabled="true"'}>
       <span class="slider-hint">Slide right</span>
       <button type="button" class="slider-thumb" ${total() ? '' : 'disabled'} aria-label="Swipe to pay ${price(total())}">
         <span>Swipe for buying</span>${icon('arrow')}
@@ -307,17 +312,17 @@ function payment() {
   return `${header('Payment', 'cart')}
     <form id="payment-form" class="content payment-form" autocomplete="off">
       <label for="address">Delivery address</label>
-      <input id="address" name="address" type="text" placeholder="Street, building or apartment"
+      <input id="address" data-cs="address-field" name="address" type="text" placeholder="Street, building or apartment"
         maxlength="160" required value="${escapeHTML(state.address)}">
       <h2>Choose your credit card</h2>
       <div class="payment-card" role="img" aria-label="Demo credit card">
         <span class="card-band"></span><span class="card-circles"></span>
       </div>
       <div class="payment-actions">
-        <button type="submit" class="pay">Pay</button>
-        <button type="submit" class="image-button google-pay" aria-label="Google Pay demo">${image('google_pay.png')}</button>
+        <button type="submit" class="pay" data-cs="pay-buttons">Pay</button>
+        <button type="submit" class="image-button google-pay" data-cs="pay-buttons" aria-label="Google Pay demo">${image('google_pay.png')}</button>
         <strong class="or">OR</strong>
-        ${imageButton('add_card.png', 'Add new card', 'new-card')}
+        ${imageButton('add_card.png', 'Add new card', 'new-card').replace('<button ', '<button data-cs="add-card-button" ')}
       </div>
     </form>`;
 }
@@ -354,14 +359,14 @@ const profileLinks = [
 function profile() {
   return `${header('My Profile')}<div class="content profile">
     <div class="profile-card">
-      <button type="button" class="avatar" aria-label="Change profile photo. Long press to view photo." data-action="avatar">
+      <button type="button" class="avatar" data-cs="profile-photo" aria-label="Change profile photo. Long press to view photo." data-action="avatar">
         <img alt="" src="${escapeHTML(state.avatar || imageRoot + 'avatar.png')}"><span>${icon('camera')}</span>
       </button>
       <div><strong>${escapeHTML(state.name)}</strong><small>demo@example.com</small></div>
-      ${imageButton('profile_edit.png', 'Edit nickname', 'nickname', 'profile-edit')}
+      ${imageButton('profile_edit.png', 'Edit nickname', 'nickname', 'profile-edit').replace('<button ', '<button data-cs="edit-name-icon" ')}
     </div>
     <div class="profile-links">${profileLinks.map(([file, title, subtitle, action]) =>
-      `<button type="button" class="profile-link" data-action="${action}">
+      `<button type="button" class="profile-link" data-cs="remaining-buttons" data-action="${action}">
         ${image(file)}<span><strong>${title}</strong><small>${subtitle}</small></span><b aria-hidden="true">›</b>
       </button>`).join('')}</div>
     ${image('logo_red.png', 'Tsero', 'profile-logo')}
@@ -387,7 +392,7 @@ function openDialog(title, markup, className = '') {
   } else {
     dialog.setAttribute('aria-label', 'Photo preview');
   }
-  dialog.innerHTML = `<div class="dialog-body">${title ? `<h2 id="${titleId}">${escapeHTML(title)}</h2>` : ''}${markup}</div>`;
+  dialog.innerHTML = `<div class="dialog-body" ${className === 'delivery-overlay' ? 'data-cs="tracking-sheet"' : ''}>${title ? `<h2 id="${titleId}">${escapeHTML(title)}</h2>` : ''}${markup}</div>`;
   app.append(dialog);
   let outside = false;
   dialog.addEventListener('pointerdown', event => { outside = event.target === dialog; });
@@ -503,7 +508,7 @@ function bindSlider() {
     if (event.button !== 0 || track.classList.contains('complete')) return;
     pointer = event.pointerId;
     startX = event.clientX;
-    thumb.setPointerCapture(pointer);
+    if (!presentation || event.isTrusted) thumb.setPointerCapture(pointer);
     thumb.classList.add('dragging');
   });
   thumb.addEventListener('pointermove', event => {
@@ -533,7 +538,7 @@ function bindDeliveryHandle(handle) {
   let down = 0;
   handle.addEventListener('pointerdown', event => {
     down = event.clientY;
-    handle.setPointerCapture(event.pointerId);
+    if (!presentation || event.isTrusted) handle.setPointerCapture(event.pointerId);
   });
   handle.addEventListener('pointerup', event => {
     if (down - event.clientY > 22) delivery();
@@ -571,7 +576,7 @@ function delivery() {
   grip.addEventListener('pointerdown', event => {
     pointer = event.pointerId;
     down = event.clientY;
-    grip.setPointerCapture(pointer);
+    if (!presentation || event.isTrusted) grip.setPointerCapture(pointer);
   });
   grip.addEventListener('pointermove', event => {
     if (pointer === event.pointerId) body.style.transform = `translateY(${Math.max(0, event.clientY - down)}px)`;
@@ -671,6 +676,7 @@ function confirmPayment() {
   const address = state.address.trim();
   const lines = selectedLines();
   if (!address || !lines.length) return;
+  if (presentation) return;
   confirmation('Confirm demo payment', `${address}\n${price(total(lines))} · No money will be charged.`, () => {
     for (const line of lines) state.cart.delete(line.dish.id);
     state.orders.push({id: 88492 + state.orders.length, lines, total: total(lines), address});
@@ -773,4 +779,9 @@ screen.addEventListener('submit', event => {
   }
 });
 
-setTimeout(() => navigate(params.get('start') === 'home' ? 'home' : 'welcome'), 650);
+if (presentation) {
+  const {installPresentation} = await import('./presentation.js');
+  installPresentation({app, screen, state, navigate, render, dishesById, total, delivery});
+} else {
+  setTimeout(() => navigate(params.get('start') === 'home' ? 'home' : 'welcome'), 650);
+}

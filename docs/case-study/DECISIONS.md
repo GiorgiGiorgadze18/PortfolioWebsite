@@ -58,3 +58,13 @@ Group rear+glass+hero for JBL headphones and both Tom Ford smoke sheets; retain 
 
 ## 2026-11-27 — Owner Audio-first correction
 JBL “stand” is the glass source with Audio text, not contact/shadow/reflection. Preserve contact on base; combine only rear+hero into headphones. Original source files are immutable; generated environment/headphone WebPs are lossless review derivatives. Halve common gaps150/96→75/48 and centering offsets; lower passed-sheet brightness.52→.20 in both art and frames. Active sheet remains unchanged. No global palette/camera/input redesign; no publication authorization.
+
+## წეროს მართვადი ტური
+
+წეროს HTML/JS დემო პორტფოლიოს შიგნით, იმავე origin-ის iframe-შია. ავირჩიე ცალკე `showroom/tsero/presentation.js`, რომელსაც აპი მხოლოდ `?presentation=1` პარამეტრით ტვირთავს. HUD კითხულობს ელემენტების ზომებსა და კუთხეებს იმავე iframe-იდან. ნავიგაცია, რაოდენობის ფანჯარა, კალათა, ყიდვის ჟესტი და კურიერის პანელი არსებულ დემო ფუნქციებს იყენებს. გადახდა გვერდს უვლის აპის გადახდის მოქმედებას და ადგილობრივ საცდელ შეკვეთას ქმნის. ამ რეჟიმში დასაშვებია მხოლოდ ჩაშენებული რუკის ფაილის GET და აპის სტატიკური რესურსები.
+
+რესტორანია პირველი ბარათი, Restaurant Ori Tona. კერძის სახელი დემოშია Acharuli Khachapuri, იდენტიფიკატორი `ori-acharuli`. დასაწყისში საცდელ კალათაში ერთი ცალია. მე-7 ნაბიჯზე კალათა იცლება, რომ ნამდვილი „+“ გამოჩნდეს. Next ხსნის რაოდენობის ფანჯარას, ინახავს ერთ ცალს და გადადის კალათაში. წინა ნაბიჯი და წერტილები სამიზნე აღწერიდან აღადგენენ მარშრუტს, მონაცემებსა და სქროლს.
+
+ერთიანი სტეპერი კითხულობს steps და device JSON-ს. სამომავლო ტურის მონაცემებს შეუძლია იმავე სტეპერის გამოყენება, თუ დემო `caseStudyPresentation` კონტრაქტს უზრუნველყოფს. MeeTab-ის დემოსთან ამ კონტრაქტის მიბმა ამ სამუშაოში არ შედის. ნახატების არსებული Case Study უკვე Next/Previous-ზეა. მათ კოდს ამ ცვლილებით არ შევხებივარ.
+
+3D რეჟიმში ეკრანის გარშემო ჩანს შოურუმის არსებული ტელეფონის მოდელის ერთი ფრონტალური კადრი. კადრი იქმნება იმავე WebGL კონტექსტში, აპი კი ცოცხალი iframe-ით მუშაობს მის ეკრანზე. მოდელის გადაღება არ ცვლის შოურუმის კამერას, არჩეულ ობიექტს ან მხარეს. Grid-სა და WebGL-ის გარეშე იმავე დემოსთვის CSS ჩარჩო გამოიყენება.
