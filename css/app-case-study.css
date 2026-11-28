@@ -16,7 +16,6 @@
 .app-study::-webkit-scrollbar, .app-study-copy::-webkit-scrollbar { display: none; }
 .app-study-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(20px, 5vw, 64px); align-items: center; }
 .app-study [hidden] { display:none; }
-.app-study-loading { min-height: 164px; display:grid; place-items:center; color:#c3cddd; }
 .app-study-visual { display:grid; place-items:center; align-self: center; }
 .app-study-device {
   height: min(76svh, 740px);

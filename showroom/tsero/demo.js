@@ -780,7 +780,7 @@ screen.addEventListener('submit', event => {
 });
 
 if (presentation) {
-  const {installPresentation} = await import('./presentation.js?v=20261128-live-tour');
+  const {installPresentation} = await import('./presentation.js?v=20261128-loaders');
   installPresentation({app, screen, state, navigate, render, dishesById, total, delivery});
 } else {
   setTimeout(() => navigate(params.get('start') === 'home' ? 'home' : 'welcome'), 650);

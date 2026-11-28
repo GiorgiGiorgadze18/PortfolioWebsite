@@ -1,3 +1,7 @@
+import {PROJECTS} from '../../data/projects.mjs';
+import {runLoader,progressTracker} from './loader.mjs?v=20261128-loaders';
+import {responseJSON,loadImage} from './loading-work.mjs';
+
 import {showroomBridge} from './showroom-bridge.mjs';
 
 const registry=await fetch(new URL('../config.json',import.meta.url)).then(response=>response.json());
@@ -16,10 +20,7 @@ buttons.prepend(trigger);
 const dialog=document.createElement('dialog');
 dialog.className='case-study-dialog';
 dialog.setAttribute('aria-label','Project composition study');
-dialog.innerHTML='<div class="case-preparing"><p role="status">Preparing composition</p><button type="button">Quit</button></div>';
 document.body.append(dialog);
-const loading=dialog.querySelector('.case-preparing');
-loading.querySelector('button').addEventListener('click',close);
 dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
 dialog.addEventListener('click',event=>{if(event.target===dialog)close();});
 
@@ -41,26 +42,33 @@ async function close(){
  const active=session;
  session=null;
  active.abort.abort();
- delete root.dataset.caseStudyActive;
- delete root.dataset.caseStudyPaused;
- delete root.dataset.caseStudyScene;
+ if(active.activated){
+  delete root.dataset.caseStudyActive;
+  delete root.dataset.caseStudyPaused;
+  delete root.dataset.caseStudyScene;
+ }
  dialog.close();
- frame.remove();
- if(active.scene)await showroomBridge?.exit();
- root.style.overflow=active.overflow;
- active.museum.style.minHeight=active.museumMinHeight;
- window.scrollTo({top:active.scrollY,behavior:'instant'});
+ frame?.remove();
+ if(active.entered){
+  if(active.activated)await showroomBridge?.exit();
+  else showroomBridge?.cancelPreparation();
+ }
+ if(active.activated){
+  root.style.overflow=active.overflow;
+  active.museum.style.minHeight=active.museumMinHeight;
+  window.scrollTo({top:active.scrollY,behavior:'instant'});
+ }
  closing=false;
  const control=active.trigger===trigger&&(inspector.inert||trigger.hidden)
   ? document.querySelector('[data-project-view=grid]') : active.trigger;
- requestAnimationFrame(()=>requestAnimationFrame(()=>control.focus({preventScroll:true})));
+ if(active.activated)requestAnimationFrame(()=>requestAnimationFrame(()=>control.focus({preventScroll:true})));
 }
 
 function setFrameSource(active,scene){
  active.ready=false;
  frame.inert=true;
  frame.src='case-studies/'+projects[active.slug].preview+'?embedded=1&case='+
-  encodeURIComponent(active.slug)+(scene?'&surface=showroom':'')+'&v=20261128-motion';
+  encodeURIComponent(active.slug)+(scene?'&surface=showroom':'')+'&v=20261128-loaders';
 }
 
 async function useGridFallback(active){
@@ -76,39 +84,89 @@ async function useGridFallback(active){
  setFrameSource(active,false);
 }
 
-async function open(useScene,button,slug){
- if(session||closing||!projects[slug]?.published)return;
- const museum=document.querySelector('.museum-section');
- const active={slug,trigger:button,scene:useScene,overflow:root.style.overflow,
-  scrollY:window.scrollY,museum,museumMinHeight:museum.style.minHeight,
-  abort:new AbortController(),ready:false,layersReady:!useScene};
- session=active;
- root.style.overflow='hidden';
- root.dataset.caseStudyActive='true';
- dialog.classList.toggle('is-scene',useScene);
- dialog.classList.remove('is-ready');
- frame=document.createElement('iframe');
- frame.title=projects[slug].shortTitle+' composition study';
- setFrameSource(active,useScene);
- dialog.append(frame);
- dialog.showModal();
- loading.querySelector('button').focus({preventScroll:true});
- if(!useScene)return;
- // Allow the preparation UI to paint before decoding and uploading artwork.
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- if(session!==active)return;
- try{
-  if(!await showroomBridge?.enter(slug))throw Error('Showroom not ready');
-  await showroomBridge.loadLayers(active.abort.signal);
-  if(session!==active)return;
-  // Keep the page height while the showroom canvas temporarily leaves document flow.
-  museum.style.minHeight=museum.offsetHeight+'px';
-  root.dataset.caseStudyScene='true';
-  active.layersReady=true;
-  reveal(active);
- }catch{
-  await useGridFallback(active);
+const appearances=new Map();
+const configs={...projects,...registry.appTours,...registry.appDetails};
+const metadataURL=config=>new URL(config.device?'../../'+config.device:'../'+config.manifest,import.meta.url);
+function projectAppearance(slug,manifest){
+ const config=configs[slug], project=PROJECTS.find(p=>p.id===slug);
+ return {
+  name:config.shortTitle??manifest?.name??project.shortName??project.name,
+  loader:manifest?.loader??(config.device?'spotlight':'layers'),
+  aspect:manifest?.modelAspect??(manifest?.canvas?manifest.canvas[0]/manifest.canvas[1]:project.artAspect??(project.device==='phone'?.5:2.3/1.5175)),
+  count:manifest?.layers?.length??4,
+  color:manifest?.accent && config.device?manifest.accent:manifest?.frame?.color??project.accent
+ };
+}
+async function readAppearance(slug,context){
+ const url=metadataURL(configs[slug]);
+ const manifest=appearances.get(slug)??await responseJSON(url,context.signal);
+ const appearance=projectAppearance(slug,manifest);
+ if(!configs[slug].device&&!manifest.frame?.color){
+  const [{resolveFrame},image]=await Promise.all([
+   import('./frame-style.mjs?v=20261128-loaders'),loadImage(new URL(manifest.original??manifest.layers[0].src,url),context.signal)
+  ]);
+  appearance.color=resolveFrame({},[image]).color;
  }
+ context.configure(appearance);
+ return manifest;
+}
+// Cache the small manifests during idle time so the first paint already knows
+// the project's exact color and proportions. The click can still open immediately.
+const primeAppearances=()=>{for(const [slug,config] of Object.entries(configs)){
+ responseJSON(metadataURL(config)).then(data=>appearances.set(slug,data)).catch(()=>{});
+}};
+if(window.requestIdleCallback)requestIdleCallback(primeAppearances,{timeout:1200});
+else setTimeout(primeAppearances,0);
+
+function open(useScene,button,slug){
+ if(session||closing||!projects[slug]?.published)return;
+ runLoader(button,projectAppearance(slug,appearances.get(slug)),async context=>{
+  const signal=context.signal;
+  const museum=document.querySelector('.museum-section');
+  const active={slug,trigger:button,scene:false,overflow:root.style.overflow,scrollY:window.scrollY,
+   museum,museumMinHeight:museum.style.minHeight,abort:new AbortController(),ready:false,layersReady:false};
+  session=active;
+  signal.addEventListener('abort',()=>{if(session===active)void close();},{once:true});
+  if(useScene)active.scene=active.entered=Boolean(await showroomBridge?.enter(slug));
+  signal.throwIfAborted();
+  const track=progressTracker(context.report,active.scene
+   ?{manifest:.08,fonts:.07,frame:.06,presentation:.19,assets:.6}
+   :{manifest:.08,fonts:.07,frame:.08,presentation:.77});
+  const manifest=readAppearance(slug,context).then(()=>track('manifest',1,'Loading artwork…'));
+  const fonts=document.fonts.ready.then(()=>track('fonts',1));
+  dialog.classList.toggle('is-scene',active.scene);
+  dialog.classList.remove('is-ready');
+  dialog.classList.add('is-staging');
+  frame=document.createElement('iframe');
+  frame.title=projects[slug].shortTitle+' composition study';
+  const frameLoaded=new Promise(resolve=>frame.addEventListener('load',()=>{track('frame',1);resolve();},{once:true}));
+  const presentation=new Promise((resolve,reject)=>{
+   active.presentationReady=resolve;
+   active.presentationError=reject;
+   signal.addEventListener('abort',()=>reject(signal.reason),{once:true});
+  });
+  active.track=track;
+  setFrameSource(active,active.scene);
+  dialog.append(frame);
+  dialog.show();
+  const assets=active.scene
+   ?showroomBridge.loadLayers(active.abort.signal,value=>track('assets',value,'Preparing artwork layers…'))
+   :Promise.resolve();
+  try{await Promise.all([manifest,fonts,frameLoaded,presentation,assets]);}
+  catch(error){if(session===active)await close();throw error;}
+  signal.throwIfAborted();
+  return {activate(){
+   active.activated=true;
+   root.style.overflow='hidden';
+   root.dataset.caseStudyActive='true';
+   if(active.scene){museum.style.minHeight=museum.offsetHeight+'px';root.dataset.caseStudyScene='true';}
+   active.layersReady=true;
+   dialog.close();
+   dialog.classList.remove('is-staging');
+   dialog.showModal();
+   reveal(active);
+  },focus:()=>frame?.focus({preventScroll:true})};
+ });
 }
 
 function appTour(id){
@@ -116,39 +174,59 @@ function appTour(id){
  const preview=new URLSearchParams(location.search).get('appStudy');
  return registry.caseStudies?.enabled&&tour&&(tour.published||preview===id)?tour:null;
 }
-let appOpening=false;
-async function showAppTour(tour, control){
- if(appOpening)return;
- appOpening=true;
- control.focus({preventScroll:true});
- try{
-  const {openAppStudy}=await import('../app/tour.mjs?v=20261128-live-tour');
-  await openAppStudy(tour,control,control===trigger?showroomBridge:null);
- }catch{
-  document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:tour.projectId}));
- }finally{appOpening=false;}
+function showAppTour(tour,control){
+ const slug=tour.projectId;
+ runLoader(control,projectAppearance(slug,appearances.get(slug)),async context=>{
+  const track=progressTracker(context.report,{manifest:.1,module:.1,data:.16,frame:.27,handshake:.18,fonts:.09,images:.1});
+  await readAppearance(slug,context);
+  track('manifest',1,'Preparing the demo…');
+  const {openAppStudy}=await import('../app/tour.mjs?v=20261128-loaders');
+  context.signal.throwIfAborted();
+  track('module',1);
+  return openAppStudy(tour,control,control===trigger?showroomBridge:null,{signal:context.signal,track});
+ });
+}
+function showAppDetails(id,control){
+ runLoader(control,projectAppearance(id,appearances.get(id)),async context=>{
+  const track=progressTracker(context.report,{manifest:.2,cover:.65,fonts:.15});
+  const manifest=await readAppearance(id,context);
+  track('manifest',1);
+  await Promise.all([
+   loadImage(new URL('../../'+manifest.cover,import.meta.url),context.signal).then(()=>track('cover',1)),
+   document.fonts.ready.then(()=>track('fonts',1))
+  ]);
+  return {activate(){
+   if(control===trigger){
+    control.focus({preventScroll:true});
+    document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:id}));
+   }else control.parentElement.open=!control.parentElement.open;
+  }};
+ });
 }
 
 document.addEventListener('click',event=>{
  const control=event.target.closest('[data-explore]');
  const slug=control?.dataset.explore;
  const tour=appTour(slug);
- if(!projects[slug]?.published&&!tour)return;
+ if(!projects[slug]?.published&&!tour&&!registry.appDetails?.[slug])return;
  event.preventDefault();
  event.stopImmediatePropagation();
  if(tour)showAppTour(tour,control);
+ else if(registry.appDetails?.[slug])showAppDetails(slug,control);
  else open(false,control,slug);
 },true);
 
 function appId(){
  const name=title.textContent.trim();
- return Object.values(registry.appTours??{}).find(tour=>tour.title===name)?.projectId??({'MeeTab':'jbl'})[name];
+ return Object.values(registry.appTours??{}).find(tour=>tour.title===name)?.projectId??
+  PROJECTS.find(project=>registry.appDetails?.[project.id]&&project.name===name)?.id;
 }
 trigger.addEventListener('click',()=>{
  const slug=findSlug(title.textContent);
  const tour=appTour(appId());
  if(tour)showAppTour(tour,trigger);
  else if(slug)open(true,trigger,slug);
+ else if(registry.appDetails?.[appId()])showAppDetails(appId(),trigger);
  else if(appId()){
   trigger.focus({preventScroll:true});
   document.dispatchEvent(new CustomEvent('portfolio:show-project-details',{detail:appId()}));
@@ -179,13 +257,17 @@ addEventListener('message',event=>{
  const active=session;
  if(!active||event.origin!==location.origin||event.source!==frame.contentWindow)return;
  const {type,progress,rect,paused}=event.data??{};
+ if(type==='case-study:load'&&Number.isFinite(progress))active.track?.('presentation',progress);
+ if(type==='case-study:error')active.presentationError?.(new Error('Composition preparation failed'));
  if(type==='case-study:ready'){
   active.ready=true;
+  active.track?.('presentation',1);
+  active.presentationReady?.();
   reveal(active);
  }
 
  if(type==='case-study:close')close();
- if(type==='case-study:pause'&&active.scene&&typeof paused==='boolean'){
+ if(type==='case-study:pause'&&active.activated&&active.scene&&typeof paused==='boolean'){
   if(paused)root.dataset.caseStudyPaused='true';
   else delete root.dataset.caseStudyPaused;
  }

@@ -1,0 +1,62 @@
+[
+  {
+    "browser": "chromium",
+    "project": "jbl-artwork",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#0377d4",
+    "autoContrast": 4.325136862229736,
+    "opaqueGridRatio": 0.2962621984901491
+  },
+  {
+    "browser": "chromium",
+    "project": "tomford",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#846130",
+    "autoContrast": 3.5156915529181014,
+    "opaqueGridRatio": 0.2962621984901491
+  },
+  {
+    "browser": "chromium",
+    "project": "earthhour",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#6da254",
+    "autoContrast": 6.540859550760458,
+    "opaqueGridRatio": 0.2962621984901491
+  },
+  {
+    "browser": "webkit",
+    "project": "jbl-artwork",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#037ad8",
+    "autoContrast": 4.500243717509456,
+    "opaqueGridRatio": 0.29633940262094743
+  },
+  {
+    "browser": "webkit",
+    "project": "tomford",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#856331",
+    "autoContrast": 3.6030088196712553,
+    "opaqueGridRatio": 0.29633940262094743
+  },
+  {
+    "browser": "webkit",
+    "project": "earthhour",
+    "status": "PASS",
+    "errors": [],
+    "color": "#DCEEF2",
+    "auto": "#75b15a",
+    "autoContrast": 7.7145713954445485,
+    "opaqueGridRatio": 0.29633940262094743
+  }
+]

@@ -25,9 +25,10 @@
 
 
   <link rel="stylesheet" href="css/constellation.css">
-  <script defer src="js/constellation.js?v=20261128-motion"></script>
+  <script defer src="js/constellation.js?v=20261128-loaders"></script>
 <link rel="stylesheet" href="css/phase02.css?v=20261128-motion">
-<link rel="stylesheet" href="css/case-study-entry.css?v=20261128-motion">
+<link rel="stylesheet" href="css/case-study-entry.css?v=20261128-loaders">
+<link rel="stylesheet" href="css/case-study-loader.css?v=20261128-loaders">
 
   <link rel="canonical" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/projects.html">
   <link rel="icon" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/assets/icon-code.svg" type="image/svg+xml">
@@ -249,7 +250,7 @@
 
 
 <script type="module">
-  import('./showroom/showroom.js?v=20261128-live-tour').catch(() => {
+  import('./showroom/showroom.js?v=20261128-loaders').catch(() => {
     document.documentElement.dataset.projectLayout = 'grid';
     document.querySelector('.project-segments').hidden = true;
     document.querySelector('.filter-group').hidden = true;
@@ -259,6 +260,6 @@
     target?.scrollIntoView();
   });
 </script>
-<script type="module" src="case-studies/shared/entry.mjs?v=20261128-live-tour"></script>
+<script type="module" src="case-studies/shared/entry.mjs?v=20261128-loaders"></script>
 </body>
 </html>

@@ -85,8 +85,10 @@
   "validation": {
     "scope": "Owner-approved new ZIP; full-canvas registration is approximate, no exact-original recomposition claim. Generated fingertip only; supplied character pixels below top margin retained unchanged. Original source image remains at endpoints."
   },
+  "loader": "layers",
   "frame": {
-    "color": "#DCEEF2",
+    "color": "#AD94D9",
+    "presentationColor": "#DCEEF2",
     "gridCells": 20,
     "glow": 0.28
   }

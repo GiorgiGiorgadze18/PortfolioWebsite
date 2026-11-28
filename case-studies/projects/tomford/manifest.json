@@ -109,8 +109,10 @@
     "status": "PASS",
     "target": "Owner PSD saved composite, not legacy website thumbnail"
   },
+  "loader": "layers",
   "frame": {
-    "color": "#DCEEF2",
+    "color": "#A88554",
+    "presentationColor": "#DCEEF2",
     "gridCells": 20,
     "glow": 0.28
   }

@@ -1,0 +1,92 @@
+[
+  {
+    "version": "before",
+    "project": "jbl-artwork",
+    "trace": "before-jbl-artwork.trace.json.gz",
+    "openMs": 12266,
+    "firstFrame": false,
+    "longTasks": [
+      {
+        "start": 12950.300000000745,
+        "duration": 72,
+        "attribution": "same-origin-descendant"
+      },
+      {
+        "start": 13056.5,
+        "duration": 944,
+        "attribution": "same-origin-descendant"
+      }
+    ]
+  },
+  {
+    "version": "before",
+    "project": "tsero",
+    "trace": "before-tsero.trace.json.gz",
+    "openMs": 2737,
+    "firstFrame": false,
+    "longTasks": []
+  },
+  {
+    "version": "after",
+    "project": "jbl-artwork",
+    "trace": "after-jbl-artwork.trace.json.gz",
+    "openMs": 17480,
+    "firstFrame": true,
+    "longTasks": [
+      {
+        "start": 17432.5,
+        "duration": 329,
+        "attribution": "same-origin-descendant"
+      },
+      {
+        "start": 17791.300000000745,
+        "duration": 207,
+        "attribution": "same-origin-descendant"
+      },
+      {
+        "start": 18019.10000000149,
+        "duration": 205,
+        "attribution": "same-origin-descendant"
+      },
+      {
+        "start": 18240,
+        "duration": 219,
+        "attribution": "same-origin-descendant"
+      }
+    ]
+  },
+  {
+    "version": "after",
+    "project": "tsero",
+    "trace": "after-tsero.trace.json.gz",
+    "openMs": 10381,
+    "firstFrame": true,
+    "longTasks": [
+      {
+        "start": 1621.199999999255,
+        "duration": 72,
+        "attribution": "self"
+      },
+      {
+        "start": 3868.199999999255,
+        "duration": 56,
+        "attribution": "self"
+      },
+      {
+        "start": 3977.60000000149,
+        "duration": 159,
+        "attribution": "same-origin-descendant"
+      },
+      {
+        "start": 11126.89999999851,
+        "duration": 75,
+        "attribution": "self"
+      },
+      {
+        "start": 11576.699999999255,
+        "duration": 68,
+        "attribution": "self"
+      }
+    ]
+  }
+]

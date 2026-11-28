@@ -1,20 +1,28 @@
 import {stackLayer} from './stack-motion.mjs';
-import {resolveFrame,createDOMSheet} from './frame-style.mjs';
+import {resolveFrame,createDOMSheet} from './frame-style.mjs?v=20261128-loaders';
 import {PROJECTS} from '../../data/projects.mjs';
 import {layerProgress} from './layer-progress.mjs';
 import {createTimeline} from './timeline.mjs';
 import {createButtonProgress} from './button-progress.mjs?v=20261128-motion';
 import {CaseStudyEngine,DisplaySurface} from './engine.mjs';
-const registry=await fetch(new URL('../config.json',import.meta.url)).then(r=>r.json());
+import {yieldWork,responseJSON} from './loading-work.mjs';
+const embedded=new URLSearchParams(location.search).get('embedded')==='1'&&parent!==window;
+// Standalone pages retain the readable fallback. Embedded failures are
+// reported to the parent so the shared loader offers Retry and Close.
+const send=(type,progress)=>{if(embedded)parent.postMessage({type,progress},location.origin);};
+async function initialize(){
+const registry=await responseJSON(new URL('../config.json',import.meta.url));
 const slug=new URLSearchParams(location.search).get('case')||document.documentElement.dataset.case||'jbl-artwork';
 if(!Object.hasOwn(registry.projects,slug))throw new Error('Unknown case study');
 const projectBase=new URL(`../projects/${slug}/`,import.meta.url);
-const chapters=await fetch(new URL('chapters.json',projectBase)).then(r=>r.json());
+const chapters=await responseJSON(new URL('chapters.json',projectBase));
 const $=s=>document.querySelector(s),root=document.documentElement,section=$('#presentation'),motion=matchMedia('(prefers-reduced-motion: reduce)');
 const shortViewport=matchMedia('(max-height:500px)');
 let observer,images=[],manifest,selectedChapter=0,frameResize;const decoded=[],sheets=[];
 if(new URLSearchParams(location.search).get('embedded')==='1')document.documentElement.classList.add('embedded-mode');
-const {offsets,keyframes,annotationLayers,rotationAxis,perspective,leftLeanPixels,reclineDegrees,layerWindows,stackOrder}=await fetch(new URL('presentation.json',projectBase)).then(r=>r.json());
+const {offsets,keyframes,annotationLayers,rotationAxis,perspective,leftLeanPixels,reclineDegrees,layerWindows,stackOrder}=await responseJSON(new URL('presentation.json',projectBase));
+send('case-study:load',.16);
+await yieldWork();
 const timeline=createTimeline(keyframes);const stackConfig={stackOrder},stackMobile=matchMedia('(max-width:700px)');
 let progress=0,sceneMode=new URLSearchParams(location.search).get('surface')==='showroom'&&parent!==window,sceneAnchors=[],surfaceBounds=null;
 if(sceneMode)root.classList.add('scene-mode');
@@ -89,19 +97,54 @@ actions.append(replay,quit);
 content.append(actions);$('#chapter-title').setAttribute('aria-live','polite');$('#chapter-title').setAttribute('aria-atomic','true');
 for(const c of chapters){const b=document.createElement('button');b.type='button';b.dataset.id=c.id;b.setAttribute('aria-label',c.title);b.onclick=()=>goTo(chapters.indexOf(c));$('#chapters').append(b);}
 $('#chapters').addEventListener('keydown',e=>{const index=[...$('#chapters').children].indexOf(e.target);if(index<0)return;let next=index;if(e.key==='ArrowDown')next++;else if(e.key==='ArrowUp')next--;else if(e.key==='Home')next=0;else if(e.key==='End')next=chapters.length-1;else return;e.preventDefault();goTo(next);$('#chapters').children[selectedChapter].focus();});
-try{
  manifest=await fetch(new URL('manifest.json',projectBase)).then(r=>{if(!r.ok)throw Error('Manifest unavailable');return r.json();});
  if(!manifest.validated)throw Error('Layer validation incomplete');$('.board').style.aspectRatio=manifest.canvas[0]+'/'+manifest.canvas[1];if(manifest.accent)root.style.setProperty('--accent',manifest.accent);root.style.setProperty('--control-accent',PROJECTS.find(project=>project.id===slug)?.accent||manifest.accent||'#00f0ff');if(!sceneMode&&manifest.original)$('.original').src=new URL(manifest.original,projectBase).href;
- for(const l of manifest.layers){const im=new Image();if(!sceneMode){im.src=new URL(l.src,projectBase);im.alt='';await im.decode();decoded.push(im);}const plane=document.createElement('div');plane.className='plane';plane._stackMotion={};const marker=document.createElement('i');marker.className='anchor';const [x,y,w,h]=[l.bbox[0],l.bbox[1],l.bbox[2]-l.bbox[0],l.bbox[3]-l.bbox[1]];marker.style.left=`${(x+w/2)/manifest.canvas[0]*100}%`;marker.style.top=`${(y+h/2)/manifest.canvas[1]*100}%`;if(!sceneMode)plane.style.backgroundImage=`url("${im.src}")`;plane.append(marker);$('.board').append(plane);images.push(plane);}
- if(!sceneMode){const frameStyle=resolveFrame(manifest,[decoded[0],decoded.at(-1)]);images.forEach((plane,i)=>{plane.dataset.bottomSheet=String(i===0);sheets.push(createDOMSheet(plane,decoded[i],frameStyle));});frameResize=new ResizeObserver(()=>{const board=$('.board');sheets.forEach(sheet=>sheet.resize(board.clientWidth,board.clientHeight));});frameResize.observe($('.board'));}
- await engine.open(slug);root.classList.add('motion-ready');$('#mode').hidden=false;$('#loading').textContent='Use Previous and Next to explore the layers';setStatic(motion.matches);if(!root.classList.contains('is-static'))engine.seek(0);describe(0);if(parent!==window)parent.postMessage({type:'case-study:ready'},location.origin);
+ for(const l of manifest.layers){const im=new Image();if(!sceneMode){im.src=new URL(l.src,projectBase);im.alt='';await im.decode();decoded.push(im);}const plane=document.createElement('div');plane.className='plane';plane._stackMotion={};const marker=document.createElement('i');marker.className='anchor';const [x,y,w,h]=[l.bbox[0],l.bbox[1],l.bbox[2]-l.bbox[0],l.bbox[3]-l.bbox[1]];marker.style.left=`${(x+w/2)/manifest.canvas[0]*100}%`;marker.style.top=`${(y+h/2)/manifest.canvas[1]*100}%`;if(!sceneMode)plane.style.backgroundImage=`url("${im.src}")`;plane.append(marker);$('.board').append(plane);images.push(plane);send('case-study:load',.2+.6*images.length/manifest.layers.length);await yieldWork();}
+ let prepareSheets;
+ if(!sceneMode){
+  const frameStyle=resolveFrame(manifest,[decoded[0],decoded.at(-1)]);
+  $('.original').loading='eager';
+  await $('.original').decode();
+  const board=$('.board');
+  // Prepare each sheet before announcing readiness and redraw on resize.
+  images.forEach((plane,i)=>{
+   plane.dataset.bottomSheet=String(i===0);
+   sheets.push(createDOMSheet(plane,decoded[i],frameStyle));
+  });
+  let drawing=false,pending=false,lastSize;
+  async function drawSheets(){
+   pending=true;
+   if(drawing)return;
+   drawing=true;
+   while(pending){
+    pending=false;
+    const {clientWidth:w,clientHeight:h}=board;
+    const size=w+'x'+h;
+    if(lastSize===size)continue;
+    lastSize=size;
+    for(const [i,sheet] of sheets.entries()){
+     await yieldWork();
+     await sheet.resize(w,h);
+     send('case-study:load',.8+.16*(i+1)/sheets.length);
+    }
+   }
+   drawing=false;
+  }
+  prepareSheets=async()=>{
+   await drawSheets();
+   frameResize=new ResizeObserver(drawSheets);
+   frameResize.observe(board);
+  };
+ }
+ await document.fonts.ready;
+ await engine.open(slug);root.classList.add('motion-ready');$('#mode').hidden=false;$('#loading').textContent='Use Previous and Next to explore the layers';setStatic(motion.matches);if(!root.classList.contains('is-static'))engine.seek(0);describe(0);
+ await prepareSheets?.();
+ send('case-study:ready');
  $('#mode').onclick=()=>setStatic(!root.classList.contains('is-static')||motion.matches);
  $('#replay').onclick=()=>goTo(0);
  motion.addEventListener('change',()=>setStatic(motion.matches||shortViewport.matches));shortViewport.addEventListener('change',()=>setStatic(motion.matches||shortViewport.matches));
  addEventListener('keydown',e=>{if(e.key==='Escape')$('#exit').click();});
  addEventListener('pagehide',()=>engine.close(),{once:true});
-}catch(error){$('#loading').textContent='Presentation unavailable. Read the chapters below.';root.classList.add('is-static');$('#mode').hidden=true;if(parent!==window)parent.postMessage({type:'case-study:ready'},location.origin);}
-
 if(new URLSearchParams(location.search).get('embedded')==='1'&&parent!==window){
  document.addEventListener('click',event=>{
   if(event.target.closest('a,button,aside,#chapters,#static'))return;
@@ -112,3 +155,10 @@ if(new URLSearchParams(location.search).get('embedded')==='1'&&parent!==window){
   }else if(!event.target.closest('.board'))$('#exit').click();
  });
  if(!sceneMode)$('#exit').textContent='← Back to project';$('#exit').onclick=e=>{e.preventDefault();parent.postMessage({type:'case-study:close'},location.origin);};}
+}
+initialize().catch(()=>{
+ document.querySelector('#loading').textContent='Presentation unavailable. Read the chapters below.';
+ document.documentElement.classList.add('is-static');
+ document.querySelector('#mode').hidden=true;
+ send('case-study:error');
+});

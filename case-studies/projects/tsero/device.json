@@ -5,6 +5,7 @@
   "width": 375,
   "height": 811,
   "type": "phone",
+  "loader": "spotlight",
   "modelAspect": 0.5,
   "screenRadius": 34,
   "demo": "showroom/tsero/index.html?presentation=1&start=home"

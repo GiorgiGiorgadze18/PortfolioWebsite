@@ -123,8 +123,10 @@
     "endpoint": "Crossfade to untouched original at p=0 and p=1; not exact layered recomposition",
     "haloStatus": "NOT RUN"
   },
+  "loader": "layers",
   "frame": {
-    "color": "#DCEEF2",
+    "color": "#0E89E6",
+    "presentationColor": "#DCEEF2",
     "gridCells": 20,
     "glow": 0.28
   }
