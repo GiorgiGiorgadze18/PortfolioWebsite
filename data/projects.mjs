@@ -36,7 +36,7 @@ PROJECTS.push({
  id:'jbl-artwork',name:'JBL Premium Audio Campaign',shortName:'JBL',category:'graphics',
  categoryLabel:'Advertising · Graphics',year:'2025',device:'poster',artAspect:2480/3508,
  cover:'project-jbl.png',accent:'#0E89E6',
- description:'JBL Premium Audio Campaign — advertising visual by Giorgi Giorgadze. Independent portfolio work.',
+ description:'A headphone advertising concept with a sky-blue palette, directional lighting and a reflective stand. The Adobe Photoshop composition combines gradients, shadows and reflections around the product. Independent portfolio work by Giorgi Giorgadze.',
  scene:{position:[2.65,-.21,1.23],rotation:[-.045,-.08,0],scale:1},
  camera:{position:[0,.3,9.5],focusZ:3.38,scale:1.33},
 });

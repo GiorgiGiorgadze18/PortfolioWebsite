@@ -157,12 +157,9 @@ if (filterBtns.length && projectCards.length) {
 
 (function markActive() {
   const file = window.location.pathname.split('/').pop() || 'index.html';
-  $$('.nav-link').forEach((link) => {
+  $$('.nav-link:not(.mobile-menu__cta)').forEach((link) => {
     const href = (link.getAttribute('href') || '').split('/').pop();
-    link.classList.toggle(
-      'is-active',
-      href === file || (file === '' && href === 'index.html')
-    );
+    link.classList.toggle('is-active', href === file);
   });
 })();
 

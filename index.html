@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Digital design, responsive interfaces and interactive web experiences by Giorgi Giorgadze, based in Tbilisi, Georgia.">
+  <meta name="theme-color" content="#060A14">
   <meta name="author" content="Giorgi Giorgadze">
   <title>Giorgi Giorgadze | Digital Designer &amp; Creative Developer</title>
-  <link rel="stylesheet" href="css/home-bundle.css?v=0.18.0">
+  <link rel="stylesheet" href="css/home-bundle.css?v=20261129-polish">
 
   <!-- Locally hosted Inter + Space Grotesk. -->
 
@@ -22,7 +23,7 @@
   <noscript><style>#disciplines [data-animate] { opacity: 1; transform: none; }</style></noscript>
 
   <link rel="canonical" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/">
-  <link rel="icon" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/assets/icon-code.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-code.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Giorgi Giorgadze">
   <meta property="og:title" content="Giorgi Giorgadze | Digital Designer &amp; Creative Developer">
@@ -39,7 +40,7 @@
   <meta name="twitter:image:alt" content="Giorgi Giorgadze — Digital Designer and Creative Developer">
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person", "name": "Giorgi Giorgadze", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/", "jobTitle": "Digital Designer & Creative Developer", "sameAs": ["https://github.com/GiorgiGiorgadze18"]}, {"@type": "WebPage", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#webpage", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/", "name": "Giorgi Giorgadze | Digital Designer & Creative Developer", "description": "Digital design, responsive interfaces and interactive web experiences by Giorgi Giorgadze, based in Tbilisi, Georgia.", "mainEntity": {"@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person"}}]}</script>
   <link rel="stylesheet" href="css/controls.css?v=20261128-spacing">
-  <link rel="stylesheet" href="css/navigation.css?v=0.18.1">
+  <link rel="stylesheet" href="css/navigation.css?v=20261129-polish">
   <script defer src="js/navigation.js?v=0.18.1"></script>
 </head>
 <body>
@@ -61,7 +62,7 @@
         <li><a href="contact.html" class="nav-link">CONTACT</a></li>
       </ul>
       <a href="contact.html" class="btn btn--outline navbar__cta">CONNECT</a>
-      <button class="navbar__hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <button class="navbar__hamburger" id="hamburger" aria-controls="mobile-menu" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </nav>
@@ -75,7 +76,7 @@
         <li><a href="lab.html" class="nav-link">LAB</a></li>
         <li><a href="about.html" class="nav-link">ABOUT</a></li>
         <li><a href="contact.html" class="nav-link">CONTACT</a></li>
-        <li><a href="contact.html" class="nav-link">CONNECT</a></li>
+        <li><a href="contact.html" class="nav-link mobile-menu__cta">CONNECT</a></li>
       </ul>
   </div>
 
@@ -126,13 +127,13 @@
 
           <div class="hero__actions" data-animate data-delay="4">
             <a href="#featured" class="btn btn--primary">Explore my work</a>
-            <a href="assets/Giorgi Giorgadze - CV (Designer).pdf" class="btn btn--ghost" download="Giorgi_Giorgadze_CV.pdf">Download CV</a>
+            <a href="assets/giorgi-giorgadze-cv.pdf" class="btn btn--ghost" download>Download CV</a>
           </div>
 
           <div class="hero__socials" data-animate data-delay="5">
             <a href="https://github.com/GiorgiGiorgadze18" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GitHub</a>
             <a href="https://www.linkedin.com/in/giorgigiorgadzee16"
-               class="social-link" target="_blank" rel="noopener" aria-label="LinkedIn">
+               class="social-link" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
                 <rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>
@@ -146,7 +147,7 @@
               </svg>
             </a>
             <a href="https://www.behance.net/giorgigiorgadze19"
-               class="social-link" target="_blank" rel="noopener" aria-label="Behance">
+               class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Behance">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M8.227 13.316H5V11h3.227c.706 0 1.177.47 1.177 1.158 0 .688-.47 1.158-1.177 1.158zM5 8.684h2.993c.627 0 1.044.392 1.044.993 0 .601-.417.993-1.044.993H5V8.684zm7.12 5.552c.134.535.535.87 1.07.87.404 0 .736-.134.938-.402h2.077c-.47 1.14-1.608 1.876-3.015 1.876-2.009 0-3.215-1.274-3.215-3.15 0-1.876 1.272-3.15 3.149-3.15 1.943 0 3.015 1.274 3.015 3.15 0 .268-.033.535-.067.803h-4.087c.069.402.27.871.135 1.003zm2.948-1.608c-.067-.535-.47-.87-1.005-.87-.535 0-.938.335-.938.87h1.943zM14.398 7h3.35v.87h-3.35V7zM10.6 10.16c0 1.608-1.205 2.514-2.945 2.514H3V7h4.52c1.607 0 2.677.737 2.677 2.211 0 .67-.268 1.273-.804 1.608.67.268 1.207.804 1.207 1.341z"/>
               </svg>
@@ -207,7 +208,6 @@
                   <a href="projects.html?view=grid#project/tsero" class="card-btn card-btn--primary">
                     <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
                   </a>
-                  <a href="projects.html?view=grid#project/tsero" class="card-btn">Details</a>
                 </div>
               </div>
             </div>
@@ -259,7 +259,6 @@
                   <a href="projects.html?view=grid#project/tomford" class="card-btn card-btn--primary">
                     <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
                   </a>
-                  <a href="projects.html?view=grid#project/tomford" class="card-btn">Details</a>
                 </div>
               </div>
             </div>
@@ -286,7 +285,6 @@
                   <a href="projects.html?view=grid#project/jbl-artwork" class="card-btn card-btn--primary">
                     <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
                   </a>
-                  <a href="projects.html?view=grid#project/jbl-artwork" class="card-btn">Details</a>
                 </div>
               </div>
             </div>
@@ -313,7 +311,6 @@
                   <a href="projects.html?view=grid#project/earthhour" class="card-btn card-btn--primary">
                     <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
                   </a>
-                  <a href="projects.html?view=grid#project/earthhour" class="card-btn">Details</a>
                 </div>
               </div>
             </div>
@@ -489,6 +486,7 @@
         <a href="lab.html">Lab</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
+        <a href="contact.html" class="footer-connect">Connect</a>
       </nav>
       <div class="footer__contact">
         <a href="mailto:giorgi.giorgadzee.16@gmail.com">giorgi.giorgadzee.16@gmail.com</a>
@@ -500,6 +498,6 @@
   </footer>
 
   <script type="module" src="js/experience-scroll.js?v=0.17.2"></script>
-  <script src="js/main.js?v=0.18.1"></script>
+  <script src="js/main.js?v=20261129-polish"></script>
 </body>
 </html>

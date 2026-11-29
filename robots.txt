@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://giorgigiorgadze18.github.io/PortfolioWebsite/sitemap.xml

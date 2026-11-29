@@ -193,3 +193,16 @@
   .terminal-body .contact-form textarea { min-height: 8rem; }
   .terminal-body .contact-form__submit { justify-self: stretch; }
 }
+
+
+.terminal-body .contact-form__field span { color: #c1d3df; }
+.terminal-body .contact-form__field :is(input, textarea)::placeholder { color: #98a9bb; }
+.terminal-body .contact-form__field :is(input, textarea):focus-visible {
+  outline: 2px solid var(--clr-cyan);
+  outline-offset: 2px;
+}
+.terminal-body .contact-form__field :user-invalid { border-color: #ffa5a5; }
+#form-status:empty { display: none; }
+#form-status { color: #c1d3df; }
+#form-status[data-state="success"] { color: #a3e9c5; }
+#form-status[data-state="error"] { color: #ffb4b4; }
