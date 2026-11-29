@@ -5,7 +5,7 @@
 - Complete the shared navigation and footer links, clarify the home project actions, refresh the About profile and standardize the certificate and CV filenames.
 - Add scroll-linked stacking cards, SVG path drawing and pointer-responsive lettering to the Lab. Keep the existing hologram and background.
 - Clarify the existing contact form and its submission feedback. Add a robots file and keep the five-page sitemap and custom 404.
-- Check the five pages at 360, 768, 1280 and 1920 CSS pixels in Chromium, including keyboard navigation, the 3D preview, reduced motion, downloads and intercepted contact submissions.
+- Check the five pages at 360, 768, 1280 and 1920 CSS pixels in Chromium, including keyboard navigation, the 3D preview, reduced motion, downloads and intercepted contact submissions. [PR #33](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/33)
 
 ## MeeTab guided case study — 2026-11-29
 
