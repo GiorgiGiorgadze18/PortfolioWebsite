@@ -1,5 +1,12 @@
 # Changelog
 
+## Portfolio interaction refinements — 2026-11-29
+
+- Join the MeeTab room-status and forecast spotlights into single contours, with the room-status dot included. Frame the final Tsero profile controls together and go directly to the cart from the featured dish in its tour.
+- Restore Motion Physics Lab, Interactive Particle Field and Spatial UI Playground alongside Responsive lettering. Close Lab experiments on a backdrop click and restore focus.
+- Show a shared-loader redirect screen for Home project links, then land on the matching Archive card.
+- Verify the joined frames, direct cart transition and all five redirect destinations at 390 and 1280 CSS pixels. Check the restored Lab controls, backdrop dismissal and focus in Chromium.
+
 ## Portfolio navigation and Lab studies — 2026-11-29
 
 - Complete the shared navigation and footer links, clarify the home project actions, refresh the About profile and standardize the certificate and CV filenames.

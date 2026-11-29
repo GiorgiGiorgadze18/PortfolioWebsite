@@ -35,3 +35,5 @@ Visible-shadow verification:6Node suites PASS;12Chromium/WebKit desktop/phone em
 2026-11-28 — ახალი Case Study-ის გახსნა/დახურვა, კონტროლები და ფონის გაზომვები აღწერილია [MOTION_POLISH.md](MOTION_POLISH.md)-ში. სამივე ნამუშევარი იყენებს საერთო წესებს.
 
 2026-11-28 — წეროს 19-ნაბიჯიანი ტური, ადაპტერი, პრევიუ და ბრაუზერის შედეგები აღწერილია [TSERO_GUIDED_REPORT.md](TSERO_GUIDED_REPORT.md)-ში.
+
+2026-11-29 — MeeTab-ის მე-6 და მე-14 ნაბიჯზე გაერთიანდა გარე კონტურები. წეროს მე-7 ნაბიჯიდან კალათა პირდაპირ იხსნება, ხოლო მე-18 ნაბიჯზე პროფილის ღილაკებს საერთო ჩარჩო აქვს. მიზნობრივი ტესტი: `tests/portfolio_interactions_browser.py`.

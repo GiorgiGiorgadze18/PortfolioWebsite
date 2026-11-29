@@ -1,4 +1,4 @@
-import {experiments} from './registry.js?v=20261129-polish';
+import {experiments} from './registry.js?v=20261129-interactions';
 import {createRuntime} from './runtime.js';
 
 const gallery = document.querySelector('#experiment-gallery');
@@ -89,7 +89,9 @@ async function open(experiment, trigger) {
     current.syncMotion = () => {
       pause.hidden = !experiment.animated || reduced.matches;
       replay.disabled = reduced.matches;
-      status.textContent = reduced.matches ? experiment.reduced : '';
+      status.textContent = reduced.matches
+        ? experiment.reduced ?? (experiment.animated ? 'Reduced motion is active. Controls update the still view.' : '')
+        : '';
     };
     pause.textContent = 'Pause';
     pause.setAttribute('aria-pressed', 'false');
@@ -141,6 +143,20 @@ window.addEventListener('pagehide', () => {
   dispose();
 });
 dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+function isBackdrop(event) {
+  if (event.target !== dialog) return false;
+  const {left, right, top, bottom} = dialog.getBoundingClientRect();
+  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom;
+}
+
+let startedOnBackdrop = false;
+dialog.addEventListener('pointerdown', event => {
+  startedOnBackdrop = isBackdrop(event);
+});
+dialog.addEventListener('click', event => {
+  if (startedOnBackdrop && isBackdrop(event)) dialog.close();
+  startedOnBackdrop = false;
+});
 dialog.addEventListener('close', () => {
   if (dialog.open) return;
   const trigger = session?.trigger;

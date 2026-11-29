@@ -137,10 +137,10 @@
   {
     "id": 7,
     "title": "Choose a product",
-    "body": "Tap the plus on this Acharuli Khachapuri card to choose a quantity. Next will add one to the cart.",
+    "body": "Use the plus on this card to add Acharuli Khachapuri. Next will add one and open My Cart.",
     "ka": {
       "title": "აირჩიე პროდუქტი",
-      "body": "რაოდენობის ასარჩევად აჭარული ხაჭაპურის ბარათზე პლუსს დააჭირე. შემდეგი ნაბიჯი კალათაში ერთ ცალს დაამატებს."
+      "body": "აჭარული ხაჭაპურის დასამატებლად ბარათზე პლუსს დააჭირე. შემდეგი ნაბიჯი კალათაში ერთ ცალს დაამატებს და კალათას გახსნის."
     },
     "route": "restaurant",
     "cartState": [],
@@ -427,7 +427,8 @@
       "mode": "targets",
       "targets": [
         "remaining-buttons"
-      ]
+      ],
+      "join": "frame"
     },
     "orderState": {
       "address": "Demo address, Tbilisi",

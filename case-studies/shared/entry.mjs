@@ -181,7 +181,7 @@ function showAppTour(tour,control){
   const track=progressTracker(context.report,{manifest:.1,module:.1,data:.16,frame:.27,handshake:.18,fonts:.09,images:.1});
   await readAppearance(slug,context);
   track('manifest',1,'Preparing the demo…');
-  const {openAppStudy}=await import('../app/tour.mjs?v=20261129-meetab');
+  const {openAppStudy}=await import('../app/tour.mjs?v=20261129-interactions');
   context.signal.throwIfAborted();
   track('module',1);
   const presentation=await openAppStudy(tour,control,control===trigger?showroomBridge:null,{signal:context.signal,track});

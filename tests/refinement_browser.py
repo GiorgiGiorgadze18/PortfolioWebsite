@@ -91,77 +91,91 @@ with sync_playwright() as playwright:
             callback(time);
           });""")
         page.goto(base + 'lab.html')
-        expect(page.locator('.experiment-card')).to_have_count(3)
+        expect(page.locator('.experiment-card')).to_have_count(4)
         assert not any('/three.js' in url or '/shader.js' in url for url in requests)
         expect(page.locator('#lab-strength')).to_be_visible()
         page.locator('#lab-strength').press('ArrowRight')
         expect(page.locator('#strength-value')).to_have_text('1.1×')
         dialog = page.locator('#experiment-dialog')
-        scenarios = (
-            ('Stacking cards', '.study-scroll', '--study-spread'),
-            ('Drawing a line', '.study-line-drawn', 'stroke-dashoffset'),
-            ('Responsive lettering', '.study-glyphs span', 'transform'),
-        )
-        for index, (name, selector, property_name) in enumerate(scenarios):
+        for index, (name, field) in enumerate([
+            ('Motion', 'stiffness'),
+            ('Particle', 'shape'), ('Spatial', 'layout')
+        ]):
             button = page.locator('.experiment-card button').nth(index)
             started = time.perf_counter()
             button.tap()
             expect(dialog.locator('form')).to_be_visible(timeout=25000)
             ready_ms = round((time.perf_counter() - started) * 1000)
-            visual = dialog.locator(selector).first
-            surface = dialog.locator('.study-scroll, .study-type')
-            def value():
-                if index == 1:
-                    return visual.get_attribute(property_name)
-                return visual.evaluate("(el, key) => el.style.getPropertyValue(key)", property_name)
-
-            def wait_for_value(expected, equal=True):
-                page.wait_for_function("""([sel, key, index, expected, equal]) => {
-                    const el = document.querySelector(sel);
-                    if (!el) return false;
-                    const actual = index === 1 ? el.getAttribute(key) : el.style.getPropertyValue(key);
-                    return equal ? actual === expected : Boolean(actual) && actual !== expected;
-                }""", arg=[selector, property_name, index, expected, equal])
-
-            initial = ('1.000', '1', 'translate(0px, 0px)')[index]
-            wait_for_value(initial)
-            surface.press('ArrowDown' if index < 2 else 'ArrowRight')
-            wait_for_value(initial, equal=False)
-            dialog.locator('[type="reset"]').click()
-            wait_for_value(initial)
-            if index < 2:
-                surface.evaluate("el => {el.scrollTop = el.scrollHeight}")
-                wait_for_value('0.000' if index == 0 else '0')
-                if index == 1:
-                    assert float(dialog.locator('.study-line circle').get_attribute('cx')) >= 335
+            if index in [0, 1]:
+                dialog.locator('[data-pause]').click()
+            visual = dialog.locator('.experiment-stage')
+            before = visual.screenshot()
+            control = dialog.locator(f'[name="{field}"]')
+            if index == 0:
+                control.press('ArrowRight')
+                assert control.input_value() != control.get_attribute('value')
             else:
-                visual.tap()
-                wait_for_value(initial, equal=False)
-                wait_for_value(initial)
-
+                control.select_option(index=1)
+                assert control.input_value() != control.locator('option').first.get_attribute('value')
+            page.wait_for_timeout(350)
+            assert visual.screenshot() != before, name
+            dialog.locator('[type="reset"]').click()
+            if index == 0:
+                assert control.input_value() == control.get_attribute('value')
+            else:
+                assert control.input_value() == control.locator('option').first.get_attribute('value')
+            if index == 1:
+                page.wait_for_timeout(100)
+                initial = visual.screenshot()
+                visual.tap(position={'x': 40, 'y': 70})
+                assert visual.screenshot() != initial, (name, 'touch')
+            if index == 0:
+                dialog.locator('[data-replay]').click()
+                expect(dialog.locator('[data-pause]')).to_have_attribute('aria-pressed', 'false')
             page.set_viewport_size({'width': 430, 'height': 780})
             assert dialog.evaluate('el => el.scrollWidth <= el.clientWidth')
-            screenshot(page, f'after-{engine}-{index + 1}-430')
+            screenshot(page, f'after-{engine}-{name.lower()}-430')
             page.keyboard.press('Escape')
             expect(dialog).to_be_hidden()
-            expect(dialog.locator('.experiment-stage > *')).to_have_count(0)
+            expect(dialog.locator('canvas, .spatial-viewport')).to_have_count(0)
             expect(button).to_be_focused()
-
             page.emulate_media(reduced_motion='reduce')
             button.click()
             expect(dialog.locator('form')).to_be_visible(timeout=25000)
-            expect(dialog.locator('[role="status"]')).to_contain_text('Reduced motion is active')
-            expect(surface).to_have_attribute('tabindex', '-1')
-            still = value()
-            page.wait_for_timeout(170)
-            assert value() == still
-            if index < 2:
-                assert still == ('0.000' if index == 0 else '0')
+            if index in [0, 1]:
+                expect(dialog.locator('[data-pause]')).to_be_hidden()
+                stationary = visual.screenshot()
+                page.wait_for_timeout(170)
+                assert visual.screenshot() == stationary
             dialog.locator('[data-close]').click()
-            expect(dialog.locator('.experiment-stage > *')).to_have_count(0)
+            expect(dialog.locator('canvas, .spatial-viewport')).to_have_count(0)
             page.emulate_media(reduced_motion='no-preference')
             page.set_viewport_size({'width': 390, 'height': 844})
-            result(engine, name, 'keyboard, touch or native scroll, reset, resize, reduced motion, disposal', 'PASS', ready_ms)
+            result(engine, name, 'render, control changes visual, reset, resize, re-open, disposal, reduced motion', 'PASS', ready_ms)
+        lettering = page.get_by_role('button', name='Open Responsive lettering')
+        lettering.tap()
+        glyph = dialog.locator('.study-glyphs span').first
+        expect(glyph).to_be_visible()
+        surface = dialog.locator('.study-type')
+        at_rest = 'translate(0px, 0px)'
+        state = "() => document.querySelector('.study-glyphs span').style.transform"
+        page.wait_for_function(f"({state})() === '{at_rest}'")
+        surface.press('ArrowRight')
+        page.wait_for_function(f"({state})() !== '{at_rest}'")
+        glyph.tap()
+        page.wait_for_function(f"({state})() === '{at_rest}'")
+        expect(dialog).to_be_visible()
+        page.touchscreen.tap(2, 2)
+        expect(dialog).to_be_hidden()
+        expect(lettering).to_be_focused()
+        expect(dialog.locator('.experiment-stage > *')).to_have_count(0)
+        page.emulate_media(reduced_motion='reduce')
+        lettering.click()
+        expect(dialog.locator('[role="status"]')).to_contain_text('Reduced motion is active')
+        expect(surface).to_have_attribute('tabindex', '-1')
+        page.keyboard.press('Escape')
+        expect(dialog).to_be_hidden()
+        result(engine, 'Responsive lettering, backdrop tap, focus restoration and reduced motion', 'PASS')
         frames = page.evaluate('labFrames')
         page.wait_for_timeout(180)
         assert page.evaluate('labFrames') == frames

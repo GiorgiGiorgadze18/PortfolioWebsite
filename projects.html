@@ -251,16 +251,18 @@
 
 
 <script type="module">
-  import('./showroom/showroom.js?v=20261129-meetab').catch(() => {
+  import('./showroom/showroom.js?v=20261129-interactions').catch(() => {
     document.documentElement.dataset.projectLayout = 'grid';
     document.querySelector('.project-segments').hidden = true;
     document.querySelector('.filter-group').hidden = true;
     document.querySelector('#project-view-status').textContent = 'Interactive controls could not load. Project details are available in the archive.';
     const target = document.getElementById(location.hash.slice(1));
-    target?.querySelector('details')?.setAttribute('open', '');
+    if (new URLSearchParams(location.search).get('archive') !== '1') {
+      target?.querySelector('details')?.setAttribute('open', '');
+    }
     target?.scrollIntoView();
   });
 </script>
-<script type="module" src="case-studies/shared/entry.mjs?v=20261129-meetab"></script>
+<script type="module" src="case-studies/shared/entry.mjs?v=20261129-interactions"></script>
 </body>
 </html>

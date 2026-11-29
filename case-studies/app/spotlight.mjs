@@ -32,6 +32,55 @@ export function projectTarget(rect, scaleX, scaleY) {
     clip:rect.clip && {x:rect.clip.x*scaleX,y:rect.clip.y*scaleY,w:rect.clip.w*scaleX,h:rect.clip.h*scaleY}};
 }
 
+function joinFrames(shapes, mode, screenWidth) {
+  const top=shapes[0], bottom=shapes.at(-1);
+  const stepped=mode==='stepped'&&shapes.length===2;
+  // Leave room for the frame and keyline at the edge of the forecast pane.
+  const left=shape=>stepped?Math.max(3,shape.x):shape.x;
+  const right=shape=>stepped?Math.min(screenWidth-3,shape.x+shape.w):shape.x+shape.w;
+  const x=Math.min(...shapes.map(left)), w=Math.max(...shapes.map(right))-x;
+  const y=top.y, h=bottom.y+bottom.h-y;
+  const corners=constrainCorners([...top.corners.slice(0,2),...bottom.corners.slice(2)],w,h);
+  const join=stepped&&{
+    bands:[top,bottom].map(shape=>[(left(shape)-x)/w,(right(shape)-x)/w]),
+    middle:(top.y+top.h+bottom.y-2*y)/(2*h),
+    width:w,
+  };
+  return {...top,x,y,w,h,corners,join};
+}
+
+function bands(shape,inset=0) {
+  const middle=shape.y+shape.join.middle*shape.h;
+  return shape.join.bands.map(([min,max],i)=>({
+    left:shape.x+min*shape.w+inset,
+    right:shape.x+max*shape.w-inset,
+    top:i===0?shape.y+inset:middle,
+    bottom:i===0?middle:shape.y+shape.h-inset,
+  }));
+}
+
+function roundedContour(points) {
+  const near=([x,y],[nx,ny],r)=>[x+Math.sign(nx-x)*r,y+Math.sign(ny-y)*r];
+  const corners=points.map(([x,y,r],i)=>{
+    const point=[x,y], previous=points.at(i-1), next=points[(i+1)%points.length];
+    const radius=Math.min(r,Math.hypot(x-previous[0],y-previous[1])/2,Math.hypot(x-next[0],y-next[1])/2);
+    return {point,from:near(point,previous,radius),to:near(point,next,radius)};
+  });
+  return corners.map(({point,from,to},i)=>`${i?'L':'M'}${from}Q${point} ${to}`).join(' ')+' Z';
+}
+
+function frameOutline(shape,inset=0) {
+  if(!shape.join)return outline(inset?resizeShape(shape,1,inset):shape);
+  const [top,bottom]=bands(shape,inset);
+  const [tl,tr,br,bl]=shape.corners.map(pair=>Math.max(0,Math.min(...pair)-inset));
+  const seam=Math.max(0,4*shape.w/shape.join.width-inset);
+  const step=(a,b)=>Math.abs(a-b)>.01?[[a,top.bottom,seam],[b,top.bottom,seam]]:[];
+  return roundedContour([
+    [top.left,top.top,tl],[top.right,top.top,tr],...step(top.right,bottom.right),
+    [bottom.right,bottom.bottom,br],[bottom.left,bottom.bottom,bl],...step(bottom.left,top.left),
+  ]);
+}
+
 const clamp = n => Math.max(0, Math.min(1,n));
 const mix = (a,b,t) => a+(b-a)*t;
 function ease(p) {
@@ -78,14 +127,21 @@ function frameStyle(screen,shape,accent,occurrence=0){
   return {width:contrast<3?3.5:2.5,keyline:shape.target==='screen'||contrast<3?1:.85,
     color:contrast<3&&b<a&&(tinted+.05)/(b+.05)>(a+.05)/(b+.05)?'rgb('+tint.join(',')+')':accent};
 }
-function brackets({x,y,w,h,corners,bracketOffset:o}, fit){
+function brackets(shape, fit, edge='both'){
+  if(shape.join){
+    return bands(shape).map(({left,right,top,bottom},i)=>brackets({
+      x:left, y:top, w:right-left, h:bottom-top, corners:shape.corners, bracketOffset:shape.bracketOffset,
+    },fit,i===0?'top':'bottom')).join(' ');
+  }
+  const {x,y,w,h,corners,bracketOffset:o}=shape;
   const [[a,b],[c,d],[e,f],[g,h2]]=corners;
   const dx=fit?Math.min(16,Math.max(0,(w-Math.max(a+c,e+g))/2)):16;
   const dy=fit?Math.min(16,Math.max(0,(h-Math.max(b+h2,d+f))/2)):16;
-  return `M${x+a+dx},${y-o}h${-dx} M${x-o},${y+b+dy}v${-dy}
-    M${x+w-c-dx},${y-o}h${dx} M${x+w+o},${y+d+dy}v${-dy}
-    M${x+w-e-dx},${y+h+o}h${dx} M${x+w+o},${y+h-f-dy}v${dy}
+  const top=`M${x+a+dx},${y-o}h${-dx} M${x-o},${y+b+dy}v${-dy}
+    M${x+w-c-dx},${y-o}h${dx} M${x+w+o},${y+d+dy}v${-dy}`;
+  const bottom=`M${x+w-e-dx},${y+h+o}h${dx} M${x+w+o},${y+h-f-dy}v${dy}
     M${x+g+dx},${y+h+o}h${-dx} M${x-o},${y+h-h2-dy}v${dy}`;
+  return edge==='top'?top:edge==='bottom'?bottom:top+' '+bottom;
 }
 
 export function createSpotlight(screen, dialog, {tablet=false}={}) {
@@ -148,8 +204,8 @@ export function createSpotlight(screen, dialog, {tablet=false}={}) {
     const {width,height}=dimensions;
     scrim.setAttribute('opacity',opacity);
     shapes.forEach((shape,i)=>{
-      const n=shapeNodes(i), d=outline(shape);
-      const interior=outline(resizeShape(shape,1,shape.strokeWidth/2));
+      const n=shapeNodes(i), d=frameOutline(shape);
+      const interior=frameOutline(shape,shape.strokeWidth/2);
       const page=shape.target==='screen';
       const clip=shape.clip??{x:0,y:0,w:width,h:height};
       for(const [key,value] of Object.entries({x:clip.x,y:clip.y,width:clip.w,height:Math.max(0,clip.h)}))n.rect.setAttribute(key,value);
@@ -176,7 +232,7 @@ export function createSpotlight(screen, dialog, {tablet=false}={}) {
       for(const el of [n.bracket,n.bracketKey])el.toggleAttribute('hidden',!page&&!tablet);
       const ring=ringProgress[i]??1;
       n.ring.setAttribute('opacity',.5*(1-ring));
-      if(ring<1)n.ring.setAttribute('d',outline(resizeShape(shape,1+.12*ring)));
+      if(ring<1)n.ring.setAttribute('d',frameOutline(resizeShape(shape,1+.12*ring)));
       n.border.dataset.target=shape.target;
       for(const key of ['x','y','w','h'])n.border.dataset[key]=shape[key];
       n.border.dataset.corners=JSON.stringify(shape.corners);
@@ -248,7 +304,8 @@ export function createSpotlight(screen, dialog, {tablet=false}={}) {
         corners:Array.from({length:4},()=>[r,r]),target:'screen',...style}];
     }else{
       const occurrences=new Map();
-      targets=mode==='device'?[]:all.map(shape=>{
+      const shapes=highlight.join&&all.length>1?[joinFrames(all,highlight.join,width)]:all;
+      targets=mode==='device'?[]:shapes.map(shape=>{
         const index=occurrences.get(shape.target)??0;
         occurrences.set(shape.target,index+1);
         return {...shape,...frameStyle(screen,shape,accent,index)};
