@@ -86,26 +86,33 @@ registerScrollMotion({
 
 // Native validation runs before submit. Keep the original POST as the no-JS fallback.
 const feedback = document.querySelector('#form-status');
+function showFeedback(state, message) {
+  feedback.dataset.state = state;
+  feedback.textContent = message;
+}
+
 let sending = false;
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (sending) return;
   sending = true;
   submit.disabled = true;
-  form.setAttribute('aria-busy', 'true');
-  feedback.textContent = 'Sending your message…';
+  showFeedback('pending', 'Sending your message…');
   try {
     const response = await fetch(form.action, {
       method: 'POST', body: new FormData(form), headers: {Accept: 'application/json'},
     });
-    if (!response.ok) throw new Error('Submission failed');
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error('Formspree did not confirm submission');
+    }
+    const result = await response.json();
+    if (result.ok === false || result.errors?.length) throw new Error('Formspree rejected submission');
     form.reset();
-    feedback.textContent = 'Your message has been sent. Thank you.';
+    showFeedback('success', 'Your message has been sent. Thank you.');
   } catch {
-    feedback.textContent = 'Your message could not be sent. Please try again or use the email link above.';
+    showFeedback('error', 'Sending could not be confirmed. Please try again or use the email link above.');
   } finally {
     sending = false;
     submit.disabled = false;
-    form.removeAttribute('aria-busy');
   }
 });

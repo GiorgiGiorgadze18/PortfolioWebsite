@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Meet Giorgi Giorgadze, a Tbilisi-based digital designer and creative developer connecting IT experience, design and interactive development.">
+  <meta name="description" content="About Giorgi Giorgadze, a digital designer and creative developer in Tbilisi, Georgia. Learn about his IT support, freelance design and front-end work.">
+  <meta name="theme-color" content="#060A14">
   <meta name="author" content="Giorgi Giorgadze">
   <title>About Giorgi Giorgadze | Digital Designer &amp; Creative Developer</title>
   <link rel="stylesheet" href="css/fonts.css?v=0.17.7">
   <link rel="stylesheet" href="css/tokens.css?v=0.18.0">
-  <link rel="stylesheet" href="css/about.css?v=0.17.3">
+  <link rel="stylesheet" href="css/about.css?v=20261129-profile">
   <link rel="stylesheet" href="css/constellation.css">
   <script defer src="js/constellation.js"></script>
 
   <link rel="canonical" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html">
-  <link rel="icon" href="https://giorgigiorgadze18.github.io/PortfolioWebsite/assets/icon-code.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-code.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Giorgi Giorgadze">
   <meta property="og:title" content="About Giorgi Giorgadze | Digital Designer &amp; Creative Developer">
-  <meta property="og:description" content="Meet Giorgi Giorgadze, a Tbilisi-based digital designer and creative developer connecting IT experience, design and interactive development.">
+  <meta property="og:description" content="About Giorgi Giorgadze, a digital designer and creative developer in Tbilisi, Georgia. Learn about his IT support, freelance design and front-end work.">
   <meta property="og:url" content="https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html">
   <meta property="og:image" content="https://giorgigiorgadze18.github.io/PortfolioWebsite/assets/social-preview.png">
   <meta property="og:image:width" content="1200">
@@ -25,12 +26,12 @@
   <meta property="og:image:alt" content="Giorgi Giorgadze — Digital Designer and Creative Developer">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="About Giorgi Giorgadze | Digital Designer &amp; Creative Developer">
-  <meta name="twitter:description" content="Meet Giorgi Giorgadze, a Tbilisi-based digital designer and creative developer connecting IT experience, design and interactive development.">
+  <meta name="twitter:description" content="About Giorgi Giorgadze, a digital designer and creative developer in Tbilisi, Georgia. Learn about his IT support, freelance design and front-end work.">
   <meta name="twitter:image" content="https://giorgigiorgadze18.github.io/PortfolioWebsite/assets/social-preview.png">
   <meta name="twitter:image:alt" content="Giorgi Giorgadze — Digital Designer and Creative Developer">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person", "name": "Giorgi Giorgadze", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/", "jobTitle": "Digital Designer & Creative Developer", "sameAs": ["https://github.com/GiorgiGiorgadze18"]}, {"@type": "ProfilePage", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html#webpage", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html", "name": "About Giorgi Giorgadze | Digital Designer & Creative Developer", "description": "Meet Giorgi Giorgadze, a Tbilisi-based digital designer and creative developer connecting IT experience, design and interactive development.", "mainEntity": {"@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person"}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person", "name": "Giorgi Giorgadze", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/", "jobTitle": "Digital Designer & Creative Developer", "sameAs": ["https://github.com/GiorgiGiorgadze18"]}, {"@type": "ProfilePage", "@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html#webpage", "url": "https://giorgigiorgadze18.github.io/PortfolioWebsite/about.html", "name": "About Giorgi Giorgadze | Digital Designer & Creative Developer", "description": "About Giorgi Giorgadze, a digital designer and creative developer in Tbilisi, Georgia. Learn about his IT support, freelance design and front-end work.", "mainEntity": {"@id": "https://giorgigiorgadze18.github.io/PortfolioWebsite/#person"}}]}</script>
   <link rel="stylesheet" href="css/controls.css?v=20261128-spacing">
-  <link rel="stylesheet" href="css/navigation.css?v=0.18.1">
+  <link rel="stylesheet" href="css/navigation.css?v=20261129-polish">
   <script defer src="js/navigation.js?v=0.18.1"></script>
 </head>
 <body>
@@ -48,7 +49,7 @@
         <li><a href="contact.html" class="nav-link">CONTACT</a></li>
       </ul>
       <a href="contact.html" class="btn btn--outline navbar__cta">CONNECT</a>
-      <button class="navbar__hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <button class="navbar__hamburger" id="hamburger" aria-controls="mobile-menu" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </nav>
@@ -62,7 +63,7 @@
         <li><a href="lab.html" class="nav-link">LAB</a></li>
         <li><a href="about.html" class="nav-link is-active" aria-current="page">ABOUT</a></li>
         <li><a href="contact.html" class="nav-link">CONTACT</a></li>
-        <li><a href="contact.html" class="nav-link">CONNECT</a></li>
+        <li><a href="contact.html" class="nav-link mobile-menu__cta">CONNECT</a></li>
       </ul>
   </div>
 
@@ -76,17 +77,16 @@
         </h1>
         <div class="about-layout" style="margin-top:36px;">
           <div class="about-content">
-            <p class="hero__bio" data-animate data-delay="2" style="max-width:640px;">I’m Giorgi Giorgadze, a Digital Designer &amp; Creative Developer based in Tbilisi, Georgia. I work across UI/UX, visual design and interactive web experiences.</p>
+            <p class="hero__bio" data-animate data-delay="2">I’m Giorgi Giorgadze, a digital designer and creative developer based in Tbilisi, Georgia. I’ve worked in IT support at EVEX Clinics since 2023. Since 2025, I’ve also worked as a freelance UI/UX and graphic designer. For the front end, I use HTML for structure, CSS for layout and styling, and JavaScript for interactions. I use Three.js for 3D work in the browser.</p>
 
-            <p class="hero__bio" data-animate data-delay="3" style="max-width:640px; margin-top:20px;">My background in IT support taught me to investigate problems, understand systems and communicate practical solutions. Design brings that thinking closer to the people using a product. Development helps me turn an interface into something they can explore and use.</p>
+            <p class="hero__bio" data-animate data-delay="3">I trained in graphics design at Foster Academy and in graphics and UI/UX design at Skillwill Swiss Academy. In 2026, I received a DataArt certificate in IT.</p>
 
-            <p class="hero__bio" data-animate data-delay="4" style="max-width:640px; margin-top:20px;">I work from structure to detail: clarify the problem, map the experience, prototype the interface and refine it through testing. My current interests include design systems, responsive interfaces, creative coding and 3D web experiences.</p>
-            <h2 class="section-label">Education and certifications</h2>
-            <p class="hero__bio">Ilia State University — Bachelor of Sciences and Arts Faculty, 2022–2026. Design training at Foster Academy and Skillwill, with team leadership and conflict management certificates from DataArt.</p>
+            <p class="hero__bio" data-animate data-delay="4">Two of my personal projects are Tsero and MeeTab. Tsero is a Georgian food-delivery app concept. MeeTab is a meeting-room booking app designed for tablets. I share them here alongside my graphic design and front-end work.</p>
             <p class="contact-cta-action"><a class="btn btn--outline" href="contact.html">Discuss a project</a></p>
           </div>
 
-          <aside class="about-certs">
+          <aside class="about-certs" aria-labelledby="certificates-title">
+            <h2 class="section-label" id="certificates-title">Certificates</h2>
             <div class="projects-grid" role="list">
               <!-- CERT 1 -->
               <article class="project-card" data-category="certificate" data-animate data-delay="1" role="listitem">
@@ -95,19 +95,19 @@
                   <div class="card-info__overlay" aria-hidden="true"></div>
                   <div class="card-info__content">
                     <div class="card-meta">
-                      <span class="card-category">Graphics Design</span>
+                      <span class="card-category">Foster Academy</span>
                       <span class="card-date">2025</span>
                     </div>
-                    <h2 class="card-title">Foster Academy</h2>
+                    <h3 class="card-title">Graphics Design</h3>
                     <div class="card-actions">
-                      <a href="assets/Certificate-1.jfif" class="card-btn card-btn--primary">
+                      <a href="assets/foster-academy-graphics-certificate.jpg" class="card-btn card-btn--primary">
                         <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
                       </a>
                     </div>
                   </div>
                 </div>
                 <div class="card-image">
-                  <img src="assets/Certificate-1.jfif" alt="Foster Academy — preview">
+                  <img src="assets/foster-academy-graphics-certificate.jpg" alt="Foster Academy graphics design certificate awarded to Giorgi Giorgadze" width="800" height="1064">
                 </div>
               </article>
 
@@ -118,10 +118,10 @@
                   <div class="card-info__overlay" aria-hidden="true"></div>
                   <div class="card-info__content">
                     <div class="card-meta">
-                      <span class="card-category">Graphics & UI/UX Design</span>
+                      <span class="card-category">Skillwill Swiss Academy</span>
                       <span class="card-date">2026</span>
                     </div>
-                    <h2 class="card-title">Skillwill</h2>
+                    <h3 class="card-title">Graphics &amp; UI/UX Design</h3>
                     <div class="card-actions">
                       <a href="assets/Certificate-2.pdf" class="card-btn card-btn--primary">
                         <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
@@ -130,7 +130,7 @@
                   </div>
                 </div>
                 <div class="card-image">
-                  <img src="assets/Certificate-2.png" alt="Skillwill Academy — preview">
+                  <img src="assets/Certificate-2.png" alt="Skillwill Swiss Academy certificate in Graphic Design and UX/UI, dated April 2026" width="1121" height="792">
                 </div>
               </article>
 
@@ -141,10 +141,10 @@
                   <div class="card-info__overlay" aria-hidden="true"></div>
                   <div class="card-info__content">
                     <div class="card-meta">
-                      <span class="card-category">Leadership &amp; teamwork</span>
+                      <span class="card-category">DataArt</span>
                       <span class="card-date">2026</span>
                     </div>
-                    <h2 class="card-title">DataArt</h2>
+                    <h3 class="card-title">IT Workshops</h3>
                     <div class="card-actions">
                       <a href="assets/Certificate-3.pdf" class="card-btn card-btn--primary">
                         <img src="assets/icon-eye.svg" alt="" aria-hidden="true">View
@@ -153,7 +153,7 @@
                   </div>
                 </div>
                 <div class="card-image">
-                  <img src="assets/Certificate-3.png" alt="DataArt leadership and conflict management certificate — preview">
+                  <img src="assets/Certificate-3.png" alt="DataArt certificate for workshops on leadership and conflict resolution in IT teams, dated May 2026" width="1122" height="793">
                 </div>
               </article>
 
@@ -178,6 +178,7 @@
         <a href="lab.html">Lab</a>
         <a href="about.html" aria-current="page">About</a>
         <a href="contact.html">Contact</a>
+        <a href="contact.html" class="footer-connect">Connect</a>
       </nav>
       <div class="footer__contact">
         <a href="mailto:giorgi.giorgadzee.16@gmail.com">giorgi.giorgadzee.16@gmail.com</a>
@@ -188,6 +189,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=0.18.1"></script>
+  <script src="js/main.js?v=20261129-polish"></script>
 </body>
 </html>

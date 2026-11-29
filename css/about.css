@@ -1495,3 +1495,7 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
   .timeline-entry__dot { left: -24px; }
   .timeline-entry__content { padding: 20px 20px; }
 }
+
+.about-content .hero__bio { max-width: 64ch; color: #c1d3df; }
+.about-content .hero__bio + .hero__bio { margin-block-start: 18px; }
+.about-certs > h2 { margin-block-end: 14px; }

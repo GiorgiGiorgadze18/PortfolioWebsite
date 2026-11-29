@@ -1,4 +1,4 @@
-import {experiments} from './registry.js?v=0.18.2';
+import {experiments} from './registry.js?v=20261129-polish';
 import {createRuntime} from './runtime.js';
 
 const gallery = document.querySelector('#experiment-gallery');
@@ -64,7 +64,9 @@ async function open(experiment, trigger) {
   const replay = form.querySelector('[data-replay]');
   replay.hidden = !experiment.replay;
   current.controls = experiment.controls.map(config => control(config, settings));
-  form.querySelector('.experiment-settings').replaceChildren(...current.controls.map(item => item.label));
+  const controls = form.querySelector('.experiment-settings');
+  controls.replaceChildren(...current.controls.map(item => item.label));
+  controls.hidden = !current.controls.length;
   dialog.showModal();
 
   function fallback(error) {
@@ -87,7 +89,7 @@ async function open(experiment, trigger) {
     current.syncMotion = () => {
       pause.hidden = !experiment.animated || reduced.matches;
       replay.disabled = reduced.matches;
-      status.textContent = reduced.matches && experiment.animated ? 'Reduced motion is active. Controls update the still view.' : '';
+      status.textContent = reduced.matches ? experiment.reduced : '';
     };
     pause.textContent = 'Pause';
     pause.setAttribute('aria-pressed', 'false');
@@ -106,7 +108,8 @@ for (const experiment of experiments) {
   button.addEventListener('click', () => open(experiment, button));
   const content = element('div', '', 'experiment-card-content');
   content.append(element('p', experiment.technology, 'experiment-technology'),
-    element('h3', experiment.title), element('p', experiment.description), button);
+    element('h3', experiment.title), element('p', experiment.description),
+    element('p', experiment.instructions, 'experiment-card-hint'), button);
   card.append(preview, content);
   gallery.append(card);
 }
