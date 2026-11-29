@@ -10,7 +10,9 @@ from urllib.parse import urlsplit
 
 from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
-from tsero_tour_browser import QuietHandler, screen_pixels
+from tsero_tour_browser import (
+    QuietHandler, STEPS as TSERO_STEPS, measure as measure_tsero, screen_pixels, stable as stable_tsero,
+)
 
 OUT = Path(os.environ.get('MEETAB_EVIDENCE', '/tmp/meetab-evidence'))
 STEPS = json.loads(Path('case-studies/projects/meetab/steps.json').read_text())
@@ -352,6 +354,7 @@ def showroom(browser,base,label,viewport):
     page.screenshot(path=str(OUT/f'{label}-weather.png'))
     page.keyboard.press('Escape')
     expect(dialog).to_have_count(0,timeout=30000)
+    page.wait_for_function("bridge.status==='idle'",timeout=30000)
     expect(trigger).to_be_focused(timeout=30000)
     after=page.evaluate('()=>({pose:bridge.inspect(),scroll:scrollY, hash:location.hash})')
     assert after==before, (before,after)
@@ -415,7 +418,8 @@ def reduced_motion(browser,base):
     page.set_viewport_size({'width':844,'height':390})
     page.wait_for_function('''()=>{
       const screen=document.querySelector('.app-study-screen'), svg=screen.querySelector('svg');
-      return svg.viewBox.baseVal.width===screen.clientWidth&&svg.viewBox.baseVal.height===screen.clientHeight;
+      return screen.clientWidth>390&&svg.viewBox.baseVal.width===screen.clientWidth&&
+        svg.viewBox.baseVal.height===screen.clientHeight;
     }''')
     check_layout(dialog,screen,{'width':844,'height':390})
     assert measure(screen,demo,STEPS[12])
@@ -426,12 +430,35 @@ def reduced_motion(browser,base):
     page.close()
 
 
+def tsero_regression(browser,base):
+    results={}
+    for width,height in [(390,844),(1440,900)]:
+        page,errors,network,_=open_page(browser,base,{'width':width,'height':height},reduced=True)
+        trigger=page.locator('[data-explore=tsero]')
+        trigger.click()
+        dialog=page.locator('.app-study[open]')
+        expect(dialog.locator('.app-study-next')).to_be_focused(timeout=20000)
+        demo=page.frame_locator('.app-study iframe')
+        results[width]=[]
+        for number in (1,2,4,8,14,19):
+            dialog.locator('.app-study-dots button').nth(number-1).click()
+            stable_tsero(dialog,number)
+            frames=measure_tsero(page,dialog,demo,TSERO_STEPS[number-1])
+            results[width].append({'step':number,'frames':frames})
+        page.keyboard.press('Enter')
+        expect(dialog).to_have_count(0)
+        expect(trigger).to_be_focused()
+        assert not errors and not network, (errors,network)
+        page.close()
+    return results
+
+
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
     server=ThreadingHTTPServer(('127.0.0.1',0),DemoServer)
     Thread(target=server.serve_forever,daemon=True).start()
     base=f'http://127.0.0.1:{server.server_port}/'
-    filters=os.environ.get('MEETAB_TESTS','desktop,mobile,showroom,standalone,reduced').split(',')
+    filters=os.environ.get('MEETAB_TESTS','desktop,mobile,showroom,standalone,reduced,tsero').split(',')
     with sync_playwright() as playwright:
         gpu_args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'] if any(name.startswith('showroom') for name in filters) else ['--disable-gpu']
         browser=playwright.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox',*gpu_args])
@@ -449,6 +476,8 @@ if __name__=='__main__':
         if 'reduced' in filters:
             reduced_motion(browser,base)
             summary['reducedAndRotate']='PASS'
+        if 'tsero' in filters:
+            summary['tsero']=tsero_regression(browser,base)
         (OUT/'other-results.json').write_text(json.dumps(summary,indent=2)+'\n')
         browser.close()
     server.shutdown()

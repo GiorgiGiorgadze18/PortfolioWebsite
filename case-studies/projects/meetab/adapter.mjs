@@ -94,21 +94,29 @@ export async function createAdapter(iframe, signal) {
     const {route, panelState, scrollTarget, highlight} = step;
     if (!routes.has(route) || !['open', 'closed'].includes(panelState)) throw Error('Invalid MeeTab tour state');
     const instant = motion.matches || direction === 'jump';
+    const current = app.state();
     root.classList.toggle('cs-instant', instant);
     try {
-      const current = app.state();
       if (current.route !== route || instant && !doc.querySelector('#p-'+route).classList.contains('on')) app.navigate(route);
       if (route !== 'home' && app.state().panelState !== panelState) {
         if (panelState === 'closed') app.closeWeather();
         else if (instant || direction === 'previous') app.setOpen(true);
         else await dragWeather(action);
       }
-      if (scrollTarget) nodes(scrollTarget)[0]?.scrollIntoView({block:'nearest', behavior:instant?'instant':'smooth'});
       if (instant) screen.getBoundingClientRect();
     } finally {
       if (instant) root.classList.remove('cs-instant');
     }
     await settle(highlight.targets, action);
+    if (route === 'cal' && (current.route !== route || current.panelState !== panelState)) {
+      // The app's motion has ended. Use its renderer to commit the same
+      // calendar cards after either direction of travel.
+      app.renderCalendar();
+    }
+    if (scrollTarget) {
+      nodes(scrollTarget)[0]?.scrollIntoView({block:'nearest', behavior:instant?'instant':'smooth'});
+      await settle(highlight.targets, action);
+    }
     const actual = app.state();
     if (actual.route !== route || actual.panelState !== panelState ||
         new Set(geometry(highlight.targets).map(rect => rect.target)).size !== highlight.targets.length) {

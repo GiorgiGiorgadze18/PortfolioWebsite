@@ -533,7 +533,8 @@ body.night #calendarNotice{background:#242733;color:#E8E8EE}
 .cs-presentation .blob,.cs-presentation #hStat .dot,.cs-presentation #hStat .dot:before{animation:none}
 .cs-presentation #hStat .dot:before{opacity:0}
 .cs-presentation #companyBrand[hidden]{display:flex}
-.cs-presentation .page.on:not(.out){animation-fill-mode:none;will-change:transform,opacity}
+.cs-presentation .page{transform:translateZ(0);backface-visibility:hidden}
+.cs-presentation .page.on:not(.out){animation-fill-mode:none}
 .cs-presentation .page.cs-arrived{animation:none}
 .cs-presentation #grid,.cs-presentation #grid .card{will-change:transform}
 .cs-presentation.cs-instant *, .cs-presentation.cs-instant *::before, .cs-presentation.cs-instant *::after {
@@ -1682,6 +1683,9 @@ window.MeeTabAuthUpdated = (refresh=true) => {
   MeeTabAdmin.authUpdated();if(refresh)void load(true); if (page === 'book') renderBook();
 };
 if (guidedPresentation) {
+  stage.addEventListener('animationend', event => {
+    if (event.animationName === 'pgin') event.target.classList.add('cs-arrived');
+  });
   go('home');
   Promise.all([load(), loadWeather()]).then(() => {
     window.meetabPresentation = Object.freeze({
@@ -1689,6 +1693,7 @@ if (guidedPresentation) {
       state: () => ({route:page,panelState:page==='home'||$('#side').classList.contains('open')?'open':'closed'}),
       navigate(route) { $(`#nav [data-go="${route}"]`).click(); },
       closeWeather() { if ($('#side').classList.contains('open')) $('#burger').click(); },
+      renderCalendar: renderCal,
       setOpen
     });
   });
