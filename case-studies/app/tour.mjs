@@ -1,9 +1,11 @@
 import {yieldWork} from '../shared/loading-work.mjs';
-import {createSpotlight} from './spotlight.mjs?v=20261129-meetab';
+import {createSpotlight} from './spotlight.mjs?v=20261129-interactions';
 
 const base = new URL('../../', import.meta.url);
 const loadJSON = async (path, signal) => {
-  const response=await fetch(new URL(path, base),{signal});
+  const url=new URL(path,base);
+  url.searchParams.set('v','20261129-interactions');
+  const response=await fetch(url,{signal});
   if(!response.ok) throw new Error('Tour configuration unavailable');
   return response.json();
 };
@@ -240,6 +242,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     if(data.type==='tablet')iframe.inert=true;
     const demoURL=new URL(data.demo,base);
     demoURL.searchParams.set('deferInitialScreen','1');
+    demoURL.searchParams.set('v','20261129-interactions');
     iframe.src=demoURL;
     await new Promise((resolve,reject)=>{
       iframe.addEventListener('load',resolve,{once:true,...options});

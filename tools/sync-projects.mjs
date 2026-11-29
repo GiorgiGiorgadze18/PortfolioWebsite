@@ -13,7 +13,7 @@ const result = source.replace(
   (card, id) => {
     const project = catalogue.get(id);
     if (!project) throw new Error('Unknown featured project: ' + id);
-    const href = 'projects.html?view=grid#project/' + encodeURIComponent(project.slug);
+    const href = 'projects.html?view=grid&archive=1#project/' + encodeURIComponent(project.slug);
     const artwork = escape('assets/' + (project.featuredArtwork || project.thumbnail || project.cover));
     const cover = escape('assets/' + (project.thumbnail || project.cover));
     const title = project.featuredTitle.split('\n').map(escape).join('<br>');
@@ -26,7 +26,7 @@ const result = source.replace(
       (_, start, end) => start + escape(project.categoryLabel) + end)
       .replace(/(<span class="card-date">)[\s\S]*?(<\/span>)/,
         (_, start, end) => start + escape(project.year) + end)
-      .replace(/href="projects.html[^"]*"/g, 'href="' + href + '"');
+      .replace(/href="projects.html[^"]*"/g, 'href="' + escape(href) + '"');
   },
 );
 

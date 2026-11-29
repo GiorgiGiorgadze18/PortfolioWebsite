@@ -47,20 +47,9 @@
 .experiment-card-content .experiment-technology { color: var(--clr-cyan); font-size: .82rem; }
 .experiment-card-content button { margin-top: auto; }
 .experiment-preview { min-height: 132px; background-color: #0c1524; }
-/* Still previews use the same colors and shapes as the stages. */
-.preview-stack, .preview-line, .preview-type { display: grid; place-items: center; }
-.preview-stack::before {
-  content: ""; width: 112px; height: 52px; border: 1px solid #7196ae;
-  border-radius: 8px; background: #1b3347;
-  box-shadow: 8px 8px #253650, 16px 16px #1d464d;
-}
-.preview-line::before {
-  content: ""; width: 126px; height: 54px;
-  border: 2px solid #78d8dc; border-color: transparent #78d8dc #78d8dc transparent;
-  border-radius: 50%; transform: rotate(-22deg);
-}
-.preview-type::before { content: "MOVE"; font: 700 2.15rem var(--ff-heading); letter-spacing: .12em; color: #c1d8e4; }
-.experiment-card-content .experiment-card-hint { font-size: .88rem; }
+.preview-physics { background-image: linear-gradient(165deg, transparent 49%, #65e6e9 50%, transparent 51%), repeating-linear-gradient(0deg, transparent 0 22px, #293b55 23px 24px); }
+.preview-particles { background-image: radial-gradient(circle, #8ddeee 1px, transparent 2px), radial-gradient(ellipse, #205069, transparent 70%); background-size: 16px 16px, 100% 100%; }
+.preview-spatial { background-image: linear-gradient(152deg, transparent 22%, #394a67 23% 32%, transparent 33% 42%, #2d7986 43% 52%, transparent 53% 62%, #37556f 63% 73%, transparent 74%); }
 
 #experiment-dialog {
  position: fixed; inset: 0; margin: auto; width: min(820px, calc(100% - 24px)); max-height: calc(100dvh - 24px);
@@ -110,36 +99,13 @@ body:has(#experiment-dialog[open]) { overflow: hidden; }
  .spatial-group, .spatial-layer { transition: none; }
 }
 
+.preview-type { display: grid; place-items: center; }
+.preview-type::before { content: "MOVE"; font: 700 2.15rem var(--ff-heading); letter-spacing: .12em; color: #c1d8e4; }
+.experiment-card-content .experiment-card-hint { font-size: .88rem; }
 
-.study-scroll { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; }
-.study-scroll:focus-visible, .study-type:focus-visible { outline: 2px solid var(--clr-cyan); outline-offset: -4px; }
-.study-track { height: calc(var(--study-height, 100%) + var(--study-distance)); }
-.study-pin {
-  display: grid; place-items: center; position: sticky; top: 0;
-  height: var(--study-height, 100%); padding-inline: 15px;
-}
-.study-stack { width: min(57%, 230px); height: min(42%, 126px); position: relative; }
-.study-stack > div {
-  position: absolute; inset: 0; display: grid; align-items: start;
-  padding: clamp(8px, 3vw, 16px) 12px; border-radius: 10px;
-  border: 1px solid #7196ae; background: #1b3347; color: #e8f4fb;
-  transform: translateY(calc(var(--rest) + var(--study-spread, 1) * var(--travel)));
-}
-.study-stack > :nth-child(1) { --rest: -24px; --travel: -24px; background: #24474e; }
-.study-stack > :nth-child(2) { --rest: 0px; --travel: 0px; background: #2a3855; }
-.study-stack > :nth-child(3) { --rest: 24px; --travel: 24px; }
-.study-stack > div span { font-size: .85rem; }
-.study-line { display: block; width: min(100%, 500px); max-height: 90%; }
-.study-line path { fill: none; stroke-width: 3; stroke-linecap: round; }
-.study-line-guide { stroke: #547388; }
-.study-line-drawn { stroke: #83e5e8; }
-.study-line circle { fill: #83e5e8; }
+.study-type:focus-visible { outline: 2px solid var(--clr-cyan); outline-offset: -4px; }
 .study-type { display: grid; place-items: center; height: 100%; touch-action: pan-y; }
 .study-glyphs {
   position: relative; display: flex; gap: .08em;
   font: 700 clamp(2.7rem, 11vw, 6rem)/1 var(--ff-heading); color: #c8eaf1;
-}
-@media (prefers-reduced-motion: reduce) {
- .study-scroll { overflow: hidden; }
- .study-track { height: 100%; }
 }

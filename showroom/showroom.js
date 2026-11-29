@@ -1379,8 +1379,16 @@ function setProjectView(useGrid, explicit = false){
 function openLinkedProject(){
  const id = location.hash.match(/^#project[/-](.+)$/)?.[1];
  const project=ARCHIVE_PROJECTS.find(p=>p.slug===id||p.id===id);
- if(project)openAccessibleDetail(project);
+ const showArchive=gridView&&new URLSearchParams(location.search).get('archive')==='1';
+ if(project&&!showArchive)openAccessibleDetail(project);
  else if(modal?.open)modal.close();
+ if(project&&showArchive){
+  const card=document.getElementById('project/'+project.slug);
+  if(!card)return;
+  card.tabIndex=-1;
+  card.scrollIntoView({block:'start',behavior:'instant'});
+  card.focus({preventScroll:true});
+ }
 }
 buildArchive();installKeys();
 for (const button of document.querySelectorAll('button[data-project-view]')) {

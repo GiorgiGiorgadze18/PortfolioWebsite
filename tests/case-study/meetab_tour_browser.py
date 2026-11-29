@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from PIL import Image, ImageChops
 from playwright.sync_api import expect, sync_playwright
 from tsero_tour_browser import (
-    QuietHandler, STEPS as TSERO_STEPS, measure as measure_tsero, screen_pixels, stable as stable_tsero,
+    QuietHandler, STEPS as TSERO_STEPS, measure as measure_tsero, measure_joined, screen_pixels, stable as stable_tsero,
 )
 
 OUT = Path(os.environ.get('MEETAB_EVIDENCE', '/tmp/meetab-evidence'))
@@ -125,6 +125,8 @@ def measure(screen, demo, step):
         return {name,rect,radius:radii.flat().map(r=>scale*r)};
       });
     }''',{'names':step['highlight']['targets'],'weather':WEATHER,'width':dims[0],'height':dims[1]})
+    if step['highlight'].get('join')=='stepped':
+        return measure_joined(screen,shapes,[data['rect'] for data in expected],stepped=True)
     assert len(expected)==len(shapes)>0, (step['id'],shapes)
     holes=layer.locator('mask[maskContentUnits] path:not([display=none])').evaluate_all('''holes=>holes.map(h=>{const r=h.getBBox();return [r.x,r.y,r.width,r.height]})''')
     assert len(holes)==len(shapes)

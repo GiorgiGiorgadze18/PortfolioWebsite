@@ -20,6 +20,34 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def measure_joined(screen, shapes, rects, stepped=False):
+    assert len(shapes)==1
+    x=min(rect[0] for rect in rects)
+    y=rects[0][1]
+    right=max(rect[0]+rect[2] for rect in rects)
+    bottom=rects[-1][1]+rects[-1][3]
+    if stepped:
+        x=max(3,x)
+        right=min(screen.evaluate('e=>e.clientWidth')-3,right)
+    shape=shapes[0]
+    expected=(x,y,right-x,bottom-y)
+    actual=tuple(float(shape[key]) for key in ('x','y','w','h'))
+    assert all(abs(a-b)<=2 for a,b in zip(actual,expected)), (actual,expected)
+    border=screen.locator('.app-study-glows g:not([display=none]) > .app-study-glow-border')
+    hole=screen.locator('mask[maskContentUnits] path:not([display=none])')
+    for path in (border,hole):
+        d=path.get_attribute('d')
+        assert d.count('M')==d.count('Z')==1
+    if stepped:
+        seam=[(max(r[0] for r in rects)+min(r[0]+r[2] for r in rects))/2,
+              (rects[0][1]+rects[0][3]+rects[1][1])/2]
+    else:
+        seam=[(x+right)/2,(y+bottom)/2]
+    assert hole.evaluate('(e,p)=>e.isPointInFill(new DOMPoint(...p))',seam)
+    assert not border.evaluate('(e,p)=>e.isPointInStroke(new DOMPoint(...p))',seam)
+    return 1
+
+
 def measure(page, dialog, frame, step):
     screen = dialog.locator('.app-study-screen')
     panel = dialog.locator('.app-study-panel')
@@ -56,10 +84,12 @@ def measure(page, dialog, frame, step):
         });
         return {x:x-screen.x,y:y-screen.y,w:width,h:height,corners,name};
       }))''', target_names)[:step['highlight'].get('limit')]
-    assert len(shapes) == len(targets) > 0, (shapes, targets)
     bounds = screen.bounding_box()
     local=screen.evaluate('e=>[e.clientWidth,e.clientHeight]')
     sx, sy = local[0]/375, local[1]/811
+    if step['highlight'].get('join')=='frame':
+        return measure_joined(screen,shapes,[(t['x']*sx-4,t['y']*sy-4,t['w']*sx+8,t['h']*sy+8) for t in targets])
+    assert len(shapes) == len(targets) > 0, (shapes, targets)
     for shape, target in zip(shapes, targets):
         assert target['name'] == shape['target']
         x,y,w,h = (float(shape[k]) for k in ('x','y','w','h'))

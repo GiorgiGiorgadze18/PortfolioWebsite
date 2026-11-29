@@ -89,9 +89,7 @@ export function installPresentation({app, screen, state, navigate, render, dishe
     switch (step.enter) {
       case 'restaurant': tap(first('restaurant-card')); break;
       case 'add-to-cart':
-        tap(app.querySelector(`[data-cs="dish-add-button"][data-value="${CSS.escape(step.cartState[0].id)}"]`));
-        await settle([]);
-        tap(app.querySelector('dialog[open] .save-quantity'));
+        state.cart = cart(step.cartState);
         tap(app.querySelector('#dock [data-value="cart"]'));
         break;
       case 'swipe-to-buy': {

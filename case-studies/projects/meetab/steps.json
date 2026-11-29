@@ -96,7 +96,8 @@
       "targets": [
         "status-busy",
         "current-meeting-label"
-      ]
+      ],
+      "join": "stepped"
     }
   },
   {
@@ -233,7 +234,8 @@
       "targets": [
         "wx-today-button",
         "wx-forecast-cells"
-      ]
+      ],
+      "join": "stepped"
     }
   },
   {
