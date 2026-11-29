@@ -65,7 +65,8 @@ function frameStyle(screen,shape,accent,occurrence=0){
   const nodes=shape.target==='screen'
     ? [doc?.querySelector('.screen'),doc?.querySelector('#app')]
     : [doc?.querySelectorAll('[data-cs="'+CSS.escape(shape.target)+'"]')[occurrence],doc?.querySelector('.screen'),doc?.querySelector('#app')];
-  const background=nodes.filter(Boolean).map(node=>getComputedStyle(node).backgroundColor.match(/[\d.]+/g)?.map(Number))
+  const background=[shape.background,...nodes.filter(Boolean).map(node=>node.ownerDocument.defaultView.getComputedStyle(node).backgroundColor)]
+    .map(color=>color?.match(/[\d.]+/g)?.map(Number))
     .find(rgb=>rgb?.length>=3&&(rgb.length===3||rgb[3]>=.8))??[245,245,245];
   const rgb=accent.match(/[a-f\d]{2}/gi)?.map(x=>parseInt(x,16))??[255,51,22];
   const a=luminance(rgb),b=luminance(background);
@@ -77,15 +78,17 @@ function frameStyle(screen,shape,accent,occurrence=0){
   return {width:contrast<3?3.5:2.5,keyline:shape.target==='screen'||contrast<3?1:.85,
     color:contrast<3&&b<a&&(tinted+.05)/(b+.05)>(a+.05)/(b+.05)?'rgb('+tint.join(',')+')':accent};
 }
-function brackets({x,y,w,h,corners,bracketOffset:o}){
+function brackets({x,y,w,h,corners,bracketOffset:o}, fit){
   const [[a,b],[c,d],[e,f],[g,h2]]=corners;
-  return `M${x+a+16},${y-o}h-16 M${x-o},${y+b+16}v-16
-    M${x+w-c-16},${y-o}h16 M${x+w+o},${y+d+16}v-16
-    M${x+w-e-16},${y+h+o}h16 M${x+w+o},${y+h-f-16}v16
-    M${x+g+16},${y+h+o}h-16 M${x-o},${y+h-h2-16}v16`;
+  const dx=fit?Math.min(16,Math.max(0,(w-Math.max(a+c,e+g))/2)):16;
+  const dy=fit?Math.min(16,Math.max(0,(h-Math.max(b+h2,d+f))/2)):16;
+  return `M${x+a+dx},${y-o}h${-dx} M${x-o},${y+b+dy}v${-dy}
+    M${x+w-c-dx},${y-o}h${dx} M${x+w+o},${y+d+dy}v${-dy}
+    M${x+w-e-dx},${y+h+o}h${dx} M${x+w+o},${y+h-f-dy}v${dy}
+    M${x+g+dx},${y+h+o}h${-dx} M${x-o},${y+h-h2-dy}v${dy}`;
 }
 
-export function createSpotlight(screen, dialog) {
+export function createSpotlight(screen, dialog, {tablet=false}={}) {
   const prefix = `app-spotlight-${++nextId}`;
   const layer = svg('svg', {class:'app-study-spotlight','aria-hidden':'true'});
   const defs = svg('defs');
@@ -165,12 +168,12 @@ export function createSpotlight(screen, dialog) {
       const glowReach=Math.min(page?10:Math.min(shape.w,shape.h)*.05,10);
       n.glow.setAttribute('stroke-width',glowReach*.65);
       n.glow.style.filter=`blur(${glowReach*.22}px)`;
-      if(page){
-        const d=brackets(shape);
+      if(page||tablet){
+        const d=brackets(shape,tablet);
         n.bracket.setAttribute('d',d);
         n.bracketKey.setAttribute('d',d);
       }
-      for(const el of [n.bracket,n.bracketKey])el.toggleAttribute('hidden',!page);
+      for(const el of [n.bracket,n.bracketKey])el.toggleAttribute('hidden',!page&&!tablet);
       const ring=ringProgress[i]??1;
       n.ring.setAttribute('opacity',.5*(1-ring));
       if(ring<1)n.ring.setAttribute('d',outline(resizeShape(shape,1+.12*ring)));
@@ -239,7 +242,7 @@ export function createSpotlight(screen, dialog) {
     const accent=getComputedStyle(screen).getPropertyValue('--cs-accent').trim()||'#FF3316';
     if(mode==='page'){
       const style=frameStyle(screen,{target:'screen'},accent);
-      const inset=Math.ceil(style.width+1)-style.width/2;
+      const inset=tablet?style.width/2:Math.ceil(style.width+1)-style.width/2;
       const r=Math.max(0,radius-inset);
       targets=[{x:inset,y:inset,w:width-2*inset,h:height-2*inset,
         corners:Array.from({length:4},()=>[r,r]),target:'screen',...style}];

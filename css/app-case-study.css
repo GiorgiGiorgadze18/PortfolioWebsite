@@ -125,3 +125,77 @@
   .app-study-live .app-study-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:18px; }
   .app-study-live .app-study-copy { height:clamp(72px,24svh,140px); }
 }
+
+/* The tablet slot and its screen use the same landscape aspect at every size. */
+.app-study[data-device=tablet] {
+  --tablet-width: min(61vw, 105svh, 940px);
+  --tablet-gap: clamp(16px, 3vw, 44px);
+  width: min(1380px, calc(100% - 24px));
+}
+.app-study[data-device=tablet] .app-study-layout {
+  grid-template-columns: var(--tablet-width) minmax(0, 1fr);
+  gap: var(--tablet-gap);
+}
+.app-study[data-device=tablet] .app-study-device {
+  --tablet-bezel: 7px;
+  width: var(--tablet-width);
+  height: auto;
+  aspect-ratio: var(--demo-aspect);
+  border-radius: 20px;
+}
+.app-study[data-device=tablet] .app-study-panel { align-self:center; }
+.app-study[data-device=tablet] .app-study-dots { grid-template-columns: repeat(10, minmax(0,1fr)); }
+.app-study[data-device=tablet] .app-study-dots button { min-width: 0; }
+.app-study[data-device=tablet] .app-study-copy { height:clamp(108px, 22svh, 190px); }
+.app-study[data-device=tablet]:not(.app-study-live) .app-study-screen {
+  inset: var(--tablet-bezel) calc(var(--tablet-bezel) * var(--demo-aspect));
+  width: auto;
+  height: auto;
+}
+.app-study-live[data-device=tablet] {
+  width: 100%;
+  padding-inline: max(18px, calc((100vw - 1320px) / 2));
+}
+.app-study-live[data-device=tablet] .app-study-screen {
+  width: var(--tablet-width);
+  height: calc(var(--tablet-width) / var(--live-screen-aspect));
+}
+.app-study-live[data-device=tablet] [data-glow] .app-study-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px color-mix(in srgb, var(--study-accent) 28%, transparent);
+}
+
+@media(max-width: 850px) and (min-height: 581px), (max-width: 599px) {
+  .app-study[data-device=tablet] {
+    --tablet-width: min(calc(100vw - 40px), max(160px, (55svh - 54px) * var(--demo-aspect)));
+    --tablet-gap: 10px;
+    padding: 8px;
+  }
+  .app-study[data-device=tablet]:not(.app-study-live) { margin-block: auto 8px; }
+  .app-study-live[data-device=tablet] { overflow:auto; }
+  .app-study[data-device=tablet] .app-study-layout {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .app-study-live[data-device=tablet] .app-study-layout {
+    grid-template-rows: minmax(min-content,55svh) max-content;
+    align-content: space-between;
+  }
+  .app-study[data-device=tablet] .app-study-visual {
+    min-height: min(55svh, calc(var(--tablet-width) / var(--demo-aspect) + 64px));
+    padding-block: 48px 6px;
+  }
+  .app-study[data-device=tablet] .app-study-panel {
+    padding: 12px;
+    border: 1px solid #343d53;
+    border-radius: 18px;
+    background: #080d18ed;
+  }
+}
+@media(max-height: 580px) and (min-width: 600px) {
+  .app-study[data-device=tablet] { --tablet-width: min(58vw, 114svh); }
+  .app-study[data-device=tablet] .app-study-copy { height: max(54px, 20svh); }
+}

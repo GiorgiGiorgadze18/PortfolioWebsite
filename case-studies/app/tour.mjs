@@ -1,5 +1,5 @@
 import {yieldWork} from '../shared/loading-work.mjs';
-import {createSpotlight} from './spotlight.mjs?v=20261128-highlight-lock';
+import {createSpotlight} from './spotlight.mjs?v=20261129-meetab';
 
 const base = new URL('../../', import.meta.url);
 const loadJSON = async (path, signal) => {
@@ -13,7 +13,7 @@ function loadStyles() {
   return styles??=new Promise((resolve,reject)=>{
     const link=document.createElement('link');
     link.rel='stylesheet';
-    link.href=new URL('css/app-case-study.css?v=20261128-highlight-lock',base);
+    link.href=new URL('css/app-case-study.css?v=20261129-meetab',base);
     link.onload=resolve;
     link.onerror=()=>{styles=null;link.remove();reject(new Error('Tour styles are unavailable'));};
     document.head.append(link);
@@ -68,7 +68,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
   const panel=$('.app-study-panel'), copy=$('.app-study-copy'), dots=$('.app-study-dots'), counter=$('.app-study-number');
   const previous=$('.app-study-prev'), next=$('.app-study-next');
   let iframe, adapter, spotlight, observer, updateFrame=0, scrollTimer=0;
-  let active=0, busy=false, queued=null, data, model, lastGeometry='';
+  let active=0, busy=false, queued=null, request, data, model, lastGeometry='';
   let closed=false, mountingDevice, activated=false;
 
   async function close() {
@@ -165,36 +165,46 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     next.textContent=active===data.steps.length-1?'Finish':'Next';
   }
   async function requested(index, jump=false) {
-    if(!data||closed||index<0||index>=data.steps.length||index===active)return;
-    if(busy){spotlight.commit();if(jump)queued=index;return;}
+    if(!data||closed||index<0||index>=data.steps.length||index===active&&!(busy&&jump&&adapter.interruptible))return;
+    if(busy){
+      spotlight.commit();
+      if(!jump)return;
+      if(!adapter.interruptible){queued=index;return;}
+      request.abort();
+    }
+    const operation=new AbortController();
+    request=operation;
+    const actionSignal=adapter.interruptible?AbortSignal.any([life.signal,operation.signal]):life.signal;
     busy=true;
     $('.app-study-error').textContent='';
     dialog.setAttribute('aria-busy','true');
     const old=data.steps[active], step=data.steps[index];
     try{
       await spotlight.clear();
-      if(closed)return;
-      await adapter.apply(step,{direction:jump?'jump':index>active?'next':'previous',previous:old});
-      if(closed)return;
+      if(actionSignal.aborted)return;
+      await adapter.apply(step,{direction:jump?'jump':index>active?'next':'previous',previous:old,signal:actionSignal});
+      if(actionSignal.aborted)return;
       active=index;
       text(step);
       renderControls();
       position(step.highlight,true);
       next.focus({preventScroll:true});
     }catch(error){
-      if(closed)return;
-      // Recover to the last complete state if a real app action is interrupted.
-      await adapter.apply(old,{direction:'jump'}).catch(()=>{});
-      if(closed)return;
+      if(actionSignal.aborted)return;
+      // Recover to the last complete state if a real app action fails.
+      await adapter.apply(old,{direction:'jump',signal:actionSignal}).catch(()=>{});
+      if(actionSignal.aborted)return;
       position(old.highlight);
       $('.app-study-error').textContent='This step could not open. Try again or choose another step.';
     }finally{
-      busy=false;
-      dialog.removeAttribute('aria-busy');
-      if(queued!==null&&!closed){
-        const index=queued;
-        queued=null;
-        requested(index,true);
+      if(request===operation){
+        busy=false;
+        dialog.removeAttribute('aria-busy');
+        if(queued!==null&&!closed){
+          const index=queued;
+          queued=null;
+          requested(index,true);
+        }
       }
     }
   }
@@ -211,6 +221,8 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     data={...deviceConfig,steps};
     dialog.style.setProperty('--study-accent',data.accent);
     dialog.style.setProperty('--cs-accent',data.accent);
+    dialog.dataset.device=data.type;
+    dialog.style.setProperty('--demo-aspect',data.width/data.height);
     device.style.setProperty('--model-aspect',data.modelAspect);
     screen.style.setProperty('--demo-width',data.width+'px');
     screen.style.setProperty('--demo-height',data.height+'px');
@@ -225,6 +237,7 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     iframe.title=data.name+' guided demonstration';
     iframe.tabIndex=-1;
     iframe.setAttribute('aria-hidden','true');
+    if(data.type==='tablet')iframe.inert=true;
     const demoURL=new URL(data.demo,base);
     demoURL.searchParams.set('deferInitialScreen','1');
     iframe.src=demoURL;
@@ -236,10 +249,13 @@ export async function openAppStudy(config, trigger, showroomBridge, {signal,trac
     });
     signal.throwIfAborted();
     track('frame',1);
-    adapter=await readyAdapter(iframe,life.signal);
+    if(data.adapter==='meetab'){
+      const {createAdapter}=await import('../projects/meetab/adapter.mjs');
+      adapter=await createAdapter(iframe,life.signal);
+    }else adapter=await readyAdapter(iframe,life.signal);
     if(adapter?.version!==1)throw new Error('Presentation adapter unavailable');
     track('handshake',1);
-    spotlight=createSpotlight(screen, dialog);
+    spotlight=createSpotlight(screen, dialog,{tablet:data.type==='tablet'});
     steps.forEach((step,index)=>{
       const button=document.createElement('button');
       button.type='button';

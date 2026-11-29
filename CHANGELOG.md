@@ -1,5 +1,11 @@
 # Changelog
 
+## MeeTab guided case study — 2026-11-29
+
+- Open a 20-step, English/Georgian MeeTab tour from About in the 3D showroom and Grid view. The existing tablet moves into a landscape presentation using the shared app tour.
+- Drive the real local MeeTab demo with fixed sample meetings and weather, native navigation and panel swipe, and DOM-measured spotlights. The tour introduces the booking controls with network and booking actions disabled.
+- Verify all 20 steps in Chromium at 1440×900 and 390×844. The report records the exact screenshot differences on three mobile Calendar steps. See `docs/case-study/MEETAB_GUIDED_REPORT.md`. [PR #32](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/32)
+
 ## Tsero spotlight frame refinement — 2026-11-28
 
 - Draw a solid brand-color frame with pixel-aligned dark keylines, restrained glow and whole-screen corner brackets.

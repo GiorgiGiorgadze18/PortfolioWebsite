@@ -1,0 +1,602 @@
+{
+  "openMs": 4114,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [
+    {
+      "step": 1,
+      "id": "intro",
+      "geometry": "PASS",
+      "frames": 0,
+      "contrast": [],
+      "screenshot": "01.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 2,
+      "id": "home",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "screen",
+          "min": 4.98,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "02.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 3,
+      "id": "navigation",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "nav-bar",
+          "min": 7.03,
+          "rawMin": 1.88,
+          "samples": 100
+        }
+      ],
+      "screenshot": "03.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 4,
+      "id": "logos",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "meetab-logo",
+          "min": 5.72,
+          "rawMin": 2.72,
+          "samples": 100
+        },
+        {
+          "target": "company-logo-slot",
+          "min": 5.81,
+          "rawMin": 2.72,
+          "samples": 100
+        }
+      ],
+      "screenshot": "04.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 5,
+      "id": "room",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "room-name",
+          "min": 6.3,
+          "rawMin": 2.72,
+          "samples": 100
+        }
+      ],
+      "screenshot": "05.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 6,
+      "id": "status",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "status-busy",
+          "min": 4.98,
+          "rawMin": 1.67,
+          "samples": 100
+        },
+        {
+          "target": "current-meeting-label",
+          "min": 4.98,
+          "rawMin": 2.25,
+          "samples": 100
+        }
+      ],
+      "screenshot": "06.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 7,
+      "id": "meeting",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "current-meeting-info",
+          "min": 6.08,
+          "rawMin": 2.18,
+          "samples": 100
+        }
+      ],
+      "screenshot": "07.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 8,
+      "id": "support",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "it-support-button",
+          "min": 7.03,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "08.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 9,
+      "id": "settings",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "settings-button",
+          "min": 7.03,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "09.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 10,
+      "id": "clock",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "clock-panel",
+          "min": 6.51,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "10.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 11,
+      "id": "upcoming",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "upcoming-meetings",
+          "min": 5.19,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "11.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 12,
+      "id": "calendar",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "calendar-grid",
+          "min": 5.95,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "12.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 13,
+      "id": "weather",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "weather-summary",
+          "min": 6.86,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "13.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 14,
+      "id": "forecast",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "wx-today-button",
+          "min": 4.99,
+          "rawMin": 1.0,
+          "samples": 100
+        },
+        {
+          "target": "wx-forecast-cells",
+          "min": 4.98,
+          "rawMin": 1.0,
+          "samples": 84
+        }
+      ],
+      "screenshot": "14.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 15,
+      "id": "booking",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "screen",
+          "min": 4.98,
+          "rawMin": 1.0,
+          "samples": 100
+        }
+      ],
+      "screenshot": "15.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 16,
+      "id": "booking-details",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "booking-title",
+          "min": 4.98,
+          "rawMin": 2.72,
+          "samples": 100
+        },
+        {
+          "target": "booking-status",
+          "min": 7.03,
+          "rawMin": 2.72,
+          "samples": 100
+        }
+      ],
+      "screenshot": "16.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 17,
+      "id": "booking-people",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "booking-author",
+          "min": 4.98,
+          "rawMin": 2.54,
+          "samples": 100
+        },
+        {
+          "target": "booking-guests",
+          "min": 7.03,
+          "rawMin": 2.65,
+          "samples": 100
+        }
+      ],
+      "screenshot": "17.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 18,
+      "id": "booking-time",
+      "geometry": "PASS",
+      "frames": 2,
+      "contrast": [
+        {
+          "target": "booking-duration",
+          "min": 7.03,
+          "rawMin": 2.27,
+          "samples": 100
+        },
+        {
+          "target": "booking-time",
+          "min": 7.03,
+          "rawMin": 1.03,
+          "samples": 100
+        }
+      ],
+      "screenshot": "18.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 19,
+      "id": "booking-slots",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "booking-slots",
+          "min": 7.03,
+          "rawMin": 2.21,
+          "samples": 100
+        }
+      ],
+      "screenshot": "19.png",
+      "backPixels": "PASS"
+    },
+    {
+      "step": 20,
+      "id": "book",
+      "geometry": "PASS",
+      "frames": 1,
+      "contrast": [
+        {
+          "target": "booking-submit",
+          "min": 7.03,
+          "rawMin": 2.16,
+          "samples": 100
+        }
+      ],
+      "screenshot": "20.png",
+      "backPixels": "N/A"
+    }
+  ],
+  "animation": {
+    "dragMs": 700,
+    "pointerMoves": 24,
+    "events": [
+      {
+        "name": "transitionrun",
+        "id": "side",
+        "at": 28360.29999999999,
+        "property": "width",
+        "animation": null
+      },
+      {
+        "name": "animationstart",
+        "id": "p-home",
+        "at": 28464.699999999983,
+        "property": null,
+        "animation": "pgout"
+      },
+      {
+        "name": "animationstart",
+        "id": "p-cal",
+        "at": 28674.899999999994,
+        "property": null,
+        "animation": "pgin"
+      },
+      {
+        "name": "pointerdown",
+        "id": "side",
+        "at": 33193.399999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33223,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33256.399999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33281.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33310.600000000006,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33338.899999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33368.899999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33397.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33426.5,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33455.899999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33485.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33514.399999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33551,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33572.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33603.600000000006,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33630.79999999999,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33660.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33689.399999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33718.69999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33747.899999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33777.100000000006,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33806.29999999999,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33851,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33864.19999999998,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointermove",
+        "id": "side",
+        "at": 33893.399999999994,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "pointerup",
+        "id": "side",
+        "at": 33893.5,
+        "property": null,
+        "animation": null
+      },
+      {
+        "name": "transitionrun",
+        "id": "side",
+        "at": 33901.899999999994,
+        "property": "width",
+        "animation": null
+      },
+      {
+        "name": "transitionrun",
+        "id": "side",
+        "at": 41553.29999999999,
+        "property": "width",
+        "animation": null
+      },
+      {
+        "name": "animationstart",
+        "id": "p-cal",
+        "at": 41658.19999999998,
+        "property": null,
+        "animation": "pgout"
+      },
+      {
+        "name": "animationstart",
+        "id": "p-book",
+        "at": 41872.899999999994,
+        "property": null,
+        "animation": "pgin"
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "presentationRequests": [],
+  "externalSiteRequests": [],
+  "keyboard": "PASS",
+  "rapidNext": "PASS",
+  "interruption": "PASS",
+  "finishAndEscape": "PASS"
+}

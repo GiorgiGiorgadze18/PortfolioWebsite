@@ -7,9 +7,14 @@ html[data-case-study-scene] #museum-frame {
   z-index: 90;
   background: #060a14 !important;
 }
-html[data-case-study-scene] #museum-frame > :not(#showroom-canvas):not(#focus-canvas),
-html[data-case-study-scene] #museum-frame > :not(#showroom-canvas):not(#focus-canvas) * {
+html[data-case-study-scene]:not([data-case-study-tablet]) #museum-frame > :not(#showroom-canvas):not(#focus-canvas),
+html[data-case-study-scene]:not([data-case-study-tablet]) #museum-frame > :not(#showroom-canvas):not(#focus-canvas) * {
   visibility: hidden !important;
+}
+html[data-case-study-tablet] #museum-frame { background: #060a14ba !important; }
+html[data-case-study-tablet] #museum-frame > :not(#showroom-canvas):not(#focus-canvas) {
+  opacity: .18;
+  pointer-events: none;
 }
 .case-study-dialog {
   width: min(1200px, 96vw);

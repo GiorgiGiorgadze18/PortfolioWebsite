@@ -1091,9 +1091,11 @@ function appDevice(projectId){
     screen.style.transform=`matrix3d(${a},${d},0,${g},${b},${e},0,${i},0,0,1,0,${c},${f},0,1)`;
    };
    const root=document.documentElement;
+   const tablet=selected.device==='tablet';
    const museum=frame.closest('.museum-section');
    const minHeight=museum.style.minHeight;
    museum.style.minHeight=museum.offsetHeight+'px';
+   if(tablet)root.dataset.caseStudyTablet='true';
    root.dataset.caseStudyScene='true';
    resizeScene();
    const screenVisibility=[...displayItems.values()].map(item=>[item.screen,item.screen.visible]);
@@ -1122,6 +1124,7 @@ function appDevice(projectId){
     appScreenProjection=null;
     for(const [surface,visible] of screenVisibility)surface.visible=visible;
     delete root.dataset.caseStudyScene;
+    if(tablet)delete root.dataset.caseStudyTablet;
     museum.style.minHeight=minHeight;
     resizeScene();
     await caseSurface.exit();
