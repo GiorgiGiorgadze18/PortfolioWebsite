@@ -73,17 +73,17 @@ with sync_playwright() as playwright:
         for index, destination in enumerate(destinations):
             started=monotonic()
             links.nth(index).press('Enter')
-            expect(page.get_by_role('dialog', name='Redirecting to projects')).to_be_visible()
+            expect(page.locator('.pl-card')).to_be_visible()
             page.wait_for_url(destination)
-            assert monotonic()-started>=1
+            assert monotonic()-started>=1.8
             expect(page.locator('.mobile-project-dialog[open]')).to_have_count(0)
             expect(page.locator(f'[id="{destination.split("#")[1]}"]')).to_be_focused()
             page.goto(BASE+'index.html')
         links.first.press('Enter')
-        expect(page.get_by_role('dialog', name='Redirecting to projects')).to_be_visible()
+        expect(page.locator('.pl-card')).to_be_visible()
         page.keyboard.press('Escape')
         expect(links.first).to_be_focused()
-        page.wait_for_timeout(1500)
+        page.wait_for_timeout(3100)
         assert page.url.endswith('/index.html')
         assert not errors, errors
         page.goto(BASE+'projects.html?view=grid#project/meetab')
