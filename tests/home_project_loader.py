@@ -19,6 +19,13 @@ class PagesHandler(SimpleHTTPRequestHandler):
     def translate_path(self, path):
         return super().translate_path(path.removeprefix('/PortfolioWebsite'))
 
+    def copyfile(self, source, output):
+        try:
+            super().copyfile(source, output)
+        except (BrokenPipeError, ConnectionResetError):
+            # A navigation can close the previous page's asset requests.
+            pass
+
     def log_message(self, *args):
         pass
 
@@ -217,21 +224,38 @@ def verify_slow_network(browser):
     session.send('Network.disable')
 
     page.goto(BASE + 'index.html')
-    held = []
-    def hold_prefetch(route):
-        if route.request.resource_type == 'fetch':
-            held.append(route)
-        else:
-            route.continue_()
+    session.send('Network.enable')
+    session.send('Network.setCacheDisabled', {'cacheDisabled': True})
+    session.send('Network.emulateNetworkConditions', {
+        'offline': False, 'latency': 4500, 'downloadThroughput': 50_000,
+        'uploadThroughput': 50_000, 'connectionType': 'cellular3g',
+    })
+    deadlines = []
+    def record_deadline(message):
+        if message.text.startswith('pl-test-deadline-ms='):
+            deadlines.append(float(message.text.split('=', 1)[1]))
 
-    page.route('**/projects.html?**', hold_prefetch)
-    start = monotonic()
+    page.on('console', record_deadline)
     with page.expect_request(lambda request: request.is_navigation_request() and 'projects.html?' in request.url):
-        page.locator(LINKS).first.press('Enter')
-    capped = monotonic() - start
-    assert held and 2.90 <= capped <= 3.25, capped
-    page.wait_for_url('**#project/tsero')
-    print(f'Slow 3G navigation at {regular:.2f}s, held prefetch deadline at {capped:.2f}s', flush=True)
+        page.locator(LINKS).first.evaluate("""link => {
+          const startedAt = performance.now();
+          const setTimer = window.setTimeout;
+          window.setTimeout = (callback, delay, ...args) => {
+            if (delay < 2900 || delay > 3000) return setTimer(callback, delay, ...args);
+            return setTimer(() => {
+              console.debug('pl-test-deadline-ms=' + (performance.now() - startedAt));
+              callback(...args);
+            }, delay);
+          };
+          link.click();
+          window.setTimeout = setTimer;
+        }""")
+    assert len(deadlines) == 1, deadlines
+    capped = deadlines[0] / 1000
+    assert 2.95 <= capped <= 3.03, capped
+    session.send('Network.disable')
+    page.wait_for_url('**#project/tsero', wait_until='commit')
+    print(f'Slow 3G navigation at {regular:.2f}s, prefetch delayed beyond deadline at {capped:.2f}s', flush=True)
     page.close()
 
 

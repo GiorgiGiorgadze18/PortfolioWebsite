@@ -4,6 +4,7 @@
 
 - Give the five Best Projects cards and See All their own compact SVG transition cards using project artwork and app colors.
 - Prefetch Projects during the 2.4-second animation, cap the wait at 3 seconds, and keep each Archive deep link intact. Escape cancels and restores focus. Reduced Motion uses a static card for 700 ms.
+- Verify all six transitions in Chromium and WebKit at 360 and 1280 CSS pixels. Check Back restoration, modified clicks, and the prefetch deadline in Chromium. [PR #35](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/35)
 
 ## Portfolio interaction refinements — 2026-11-29
 

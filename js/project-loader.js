@@ -148,6 +148,7 @@
   }
 
   function navigateAfterAnimation(link, destination, id) {
+    const startedAt = performance.now();
     const overlay = show(link, id);
     const reduced = motion.matches;
     const card = overlay.firstElementChild;
@@ -181,7 +182,12 @@
       job.timelineEnded = true;
       if (reduced || job.prefetched) navigate();
     }, duration);
-    if (!reduced) job.deadline = setTimeout(navigate, maxDuration);
+    if (!reduced) {
+      // Leave one frame for the browser to dispatch the navigation request.
+      const elapsed = performance.now() - startedAt;
+      const remaining = Math.max(0, maxDuration - elapsed - 16);
+      job.deadline = setTimeout(navigate, remaining);
+    }
   }
 
   featured.addEventListener('click', event => {
