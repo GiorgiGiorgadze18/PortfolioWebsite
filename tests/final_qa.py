@@ -21,8 +21,8 @@ with sync_playwright() as p:
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(engine.name,name,width)
    assert page.locator('h1').count()==1
    if name=='about':
-    assert page.locator('.card-info__bg').evaluate_all("es=>es.every(e=>!getComputedStyle(e).backgroundImage.includes('.pdf'))")
-    assert page.locator('a[href$=".pdf"]').count()==2
+    assert page.locator('.cert-card__media img').evaluate_all("es=>es.length==3&&es.every(e=>!e.currentSrc.includes('.pdf'))")
+    assert page.locator('a[href$=".pdf"]').count()==3
    page.set_viewport_size({'width':390,'height':844})
    page.evaluate("scrollTo({top:0,behavior:'instant'})")
    page.screenshot(path=str(out/f'{name}-{engine.name}-390.png'))

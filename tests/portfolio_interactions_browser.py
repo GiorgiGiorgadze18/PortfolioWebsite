@@ -67,7 +67,7 @@ with sync_playwright() as playwright:
         dial.screenshot(path=OUT/f'after-tsero-18-{width}.png')
 
         page.goto(BASE+'index.html')
-        links=page.locator('#featured .card-actions a')
+        links=page.locator('#featured a[data-project-link]')
         destinations=links.evaluate_all('els=>els.map(a=>a.href)')
         assert len(destinations)==5
         for index, destination in enumerate(destinations):

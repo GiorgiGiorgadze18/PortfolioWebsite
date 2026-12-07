@@ -1,0 +1,69 @@
+/* Projects page polish: shared cyan accent for page chrome and a shorter header
+   so the 3D showroom starts inside the first screen. The 3D scene keeps its own
+   exhibition lighting and each project's colour tint. */
+
+.projects-hero { padding: calc(var(--nav-h) + 52px) 0 8px; }
+.projects-hero h1 { font-size: clamp(40px, 4.4vw, 54px); }
+.projects-hero .hero-description { margin-top: 16px; max-width: 640px; }
+.eyebrow.lavender { color: var(--clr-cyan); }
+.eyebrow-line { background: rgba(0, 240, 255, 0.45); }
+.projects-hero .title-accent,
+.headline-period { color: var(--clr-cyan); text-shadow: 0 0 26px rgba(0, 240, 255, 0.22); }
+.hero-gradient {
+  background:
+    radial-gradient(ellipse 60% 50% at 90% 30%, rgba(0, 240, 255, 0.06), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 10% 70%, rgba(87, 27, 193, 0.12), transparent 60%),
+    var(--bg);
+}
+
+.project-view-controls { padding-block: 18px 12px; }
+.project-segments { border-color: rgba(0, 240, 255, 0.18); }
+.project-segments button { color: #d6e6ec; }
+.project-segments button[aria-pressed="true"] { background: rgba(0, 240, 255, 0.1); border-color: var(--clr-cyan); color: #fff; }
+.project-segments button:enabled:hover { background: rgba(0, 240, 255, 0.14); }
+
+.museum-section { padding-top: 0; }
+.museum-heading { margin-bottom: 16px; }
+.museum-heading h2 em { color: var(--clr-cyan); }
+
+.shelf-switch { border-color: rgba(0, 240, 255, 0.2); margin-bottom: 12px; }
+.shelf-switch::before { background: var(--clr-cyan); }
+.shelf-switch button { color: #cfe3ea; }
+.shelf-switch[data-side="apps"] [data-shelf-side="apps"],
+.shelf-switch[data-side="graphics"] [data-shelf-side="graphics"] { color: #04121a; }
+
+.filter:hover { border-color: rgba(0, 240, 255, 0.4); }
+.filter.is-active { color: var(--bg); background: var(--clr-cyan); border-color: var(--clr-cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.22); }
+
+.stage-enter { color: var(--clr-cyan); }
+.loader-ring { border-color: rgba(0, 240, 255, 0.15); border-top-color: var(--clr-cyan); }
+
+@media (max-width: 780px) {
+  .projects-hero { padding: calc(var(--nav-h) + 40px) 0 4px; }
+}
+
+/* Desktop: one compact row for the showroom heading, shelf switch and metadata. */
+@media (min-width: 1025px) {
+  .projects-hero { padding-top: calc(var(--nav-h) + 40px); }
+  .projects-hero .hero-description { max-width: 900px; font-size: 17px; }
+  .project-view-controls { padding-block: 14px 10px; }
+  .museum-section { position: relative; }
+  .museum-heading { align-items: center; min-height: 52px; margin-bottom: 14px; }
+  .museum-heading .eyebrow { display: none; }
+  .museum-heading h2 { font-size: 26px; }
+  .museum-meta { padding-bottom: 0; }
+  .museum-section > .shelf-switch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    margin: 0;
+    transform: translateX(-50%);
+    z-index: 6;
+  }
+}
+
+@media (max-width: 1024px) {
+  .museum-heading .eyebrow { display: none; }
+  .project-view-controls { padding-block: 12px 8px; }
+  .museum-heading { margin-bottom: 14px; }
+}
