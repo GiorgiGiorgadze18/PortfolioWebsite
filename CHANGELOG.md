@@ -1,5 +1,10 @@
 # Changelog
 
+## Home project transition loaders — 2026-12-07
+
+- Give the five Best Projects cards and See All their own compact SVG transition cards using project artwork and app colors.
+- Prefetch Projects during the 2.4-second animation, cap the wait at 3 seconds, and keep each Archive deep link intact. Escape cancels and restores focus. Reduced Motion uses a static card for 700 ms.
+
 ## Portfolio interaction refinements — 2026-11-29
 
 - Join the MeeTab room-status and forecast spotlights into single contours, with the room-status dot included. Frame the final Tsero profile controls together and go directly to the cart from the featured dish in its tour.
