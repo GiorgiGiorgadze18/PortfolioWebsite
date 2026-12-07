@@ -23,7 +23,7 @@ PROJECTS = {  # data-project id: (loader key, colour from the approved previews)
     'jbl': ('meetab', '#7dd3fc'),
     'tomford': ('tomford', '#f0b45a'),
     'jbl-artwork': ('jbl', '#ff8a3d'),
-    'earthhour': ('earthhour', '#6ee7a8'),
+    'earthhour': ('earthhour', '#AD94D9'),
 }
 
 class State:

@@ -130,9 +130,9 @@
 /* ── Earth Hour · lights going out ── */
 .pl-halo { position: absolute; left: 70px; top: 35px; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(246, 200, 113, .3), rgba(246, 200, 113, 0) 70%); animation-name: pl-halo; }
 @keyframes pl-halo { 0%, 38% { opacity: 1; } 80%, 100% { opacity: .05; } }
-.pl-earth-base { fill: none; stroke: #12304a; stroke-width: 2; }
-.pl-earth-ring { stroke: #6ee7a8; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; animation-name: pl-draw; }
-.pl-core { fill: #0a1c2e; }
+.pl-earth-base { fill: none; stroke: color-mix(in srgb, var(--c) 22%, #0b1220); stroke-width: 2; }
+.pl-earth-ring { stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; animation-name: pl-draw; }
+.pl-core { fill: color-mix(in srgb, var(--c) 8%, #0a1220); }
 .pl-light { fill: #f6c871; }
 .pl-light.is-1 { animation-name: pl-l1; } .pl-light.is-2 { animation-name: pl-l2; }
 .pl-light.is-3 { animation-name: pl-l3; } .pl-light.is-4 { animation-name: pl-l4; }
