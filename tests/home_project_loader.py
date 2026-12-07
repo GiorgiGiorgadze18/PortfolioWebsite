@@ -139,7 +139,9 @@ def verify_back_and_cancel(browser):
     dest = link.evaluate('link => link.href')
     link.press('Enter')
     page.wait_for_url(dest)
-    page.go_back()
+    page.evaluate('history.back()')
+    expect(page).to_have_url(BASE + 'index.html')
+    expect(page.locator('html')).to_have_attribute('data-pl-test-persisted', re.compile('true|false'))
     expect(page.locator(OVERLAY)).to_have_count(0)
     persisted = page.locator('html').get_attribute('data-pl-test-persisted')
     if persisted != 'true':
@@ -241,8 +243,10 @@ with sync_playwright() as playwright:
             launch['ignore_default_args'] = ['--disable-back-forward-cache']
         browser = engine.launch(**launch)
         verify_pages(browser)
+        print(f'{engine.name}: page and link checks passed', flush=True)
         for width in [360, 1280]:
             verify_projects(browser, engine.name, width)
+            print(f'{engine.name}: all six loaders passed at {width}px', flush=True)
         verify_reduced_and_no_script(browser)
         if engine.name == 'chromium':
             verify_back_and_cancel(browser)

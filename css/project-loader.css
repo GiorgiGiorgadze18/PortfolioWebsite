@@ -23,7 +23,7 @@
   --pl-tomford-accent: #927754;
 
   box-sizing: border-box;
-  width: min(320px, calc(100vw - 32px));
+  width: 320px;
   padding: 22px 24px 20px;
   display: flex;
   flex-direction: column;
@@ -342,6 +342,10 @@
   68%, 100% { transform: rotate(0); }
 }
 @keyframes pl-placard { 0%, 50% { opacity: 0; } 62%, 100% { opacity: 1; } }
+
+@media (width < 360px) {
+  .pl-card { width: calc(100vw - 32px); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pl-card, .pl-card * { animation: none; will-change: auto; }
