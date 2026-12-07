@@ -894,7 +894,7 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
   font-size: 11px;
   font-weight: 500;
   font-family: var(--ff-body);
-  color: var(--clr-text-dim);
+  color: #a4b3c6;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius-pill);
@@ -1419,4 +1419,233 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
   .timeline-entry { padding-left: 24px; }
   .timeline-entry__dot { left: -24px; }
   .timeline-entry__content { padding: 20px 20px; }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   HOME — Selected Work cards, technology stack and closing CTA
+   Text sits on its own panel below the artwork so it stays readable.
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.work-card { grid-column: span 2; }
+.work-card--wide { grid-column: span 3; }
+
+.work-card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  background: rgba(10, 16, 30, 0.72);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color var(--t-base), box-shadow var(--t-base), transform var(--t-base);
+}
+
+.work-card__link:hover,
+.work-card__link:focus-visible {
+  border-color: var(--clr-border-hover);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45), 0 0 30px rgba(0, 240, 255, 0.07);
+  transform: translateY(-3px);
+}
+
+.work-card__link:focus-visible { outline: 2px solid var(--clr-cyan); outline-offset: 3px; }
+
+.work-card__media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #0c1324;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.work-card--wide .work-card__media { aspect-ratio: 16 / 9; }
+
+.work-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--t-slow);
+}
+
+.work-card__link:hover .work-card__media img { transform: scale(1.04); }
+
+.work-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  padding: 20px 24px 22px;
+}
+
+.work-card__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.work-card__category {
+  font-family: var(--ff-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--clr-cyan);
+}
+
+.work-card__year { font-size: 14px; font-weight: 300; color: var(--clr-text-muted); }
+
+.work-card__title {
+  margin: 0;
+  font-family: var(--ff-body);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--clr-white);
+}
+
+.work-card--wide .work-card__title { font-size: var(--fs-card); }
+
+.work-card__summary {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #aebfcc;
+}
+
+.work-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fb4c3;
+  transition: color var(--t-base);
+}
+
+.work-card__cta svg { transition: transform var(--t-base); }
+.work-card__link:hover .work-card__cta,
+.work-card__link:focus-visible .work-card__cta { color: var(--clr-cyan); }
+.work-card__link:hover .work-card__cta svg { transform: translateX(4px); }
+
+/* Technology stack */
+.stack { position: relative; padding: 0 0 var(--sp-2xl); }
+
+.stack__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: var(--sp-lg);
+}
+
+.stack__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stack__group {
+  position: relative;
+  padding: 24px 22px 22px;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  background: rgba(10, 16, 30, 0.6);
+}
+
+.stack__group::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--clr-cyan), transparent);
+  opacity: 0.55;
+}
+
+.stack__title {
+  margin: 0 0 8px;
+  font-family: var(--ff-body);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--clr-white);
+}
+
+.stack__desc { margin: 0 0 18px; font-size: 14px; line-height: 1.55; color: #aebfcc; }
+
+.stack__tools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stack__tools li {
+  font-family: var(--ff-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--clr-cyan);
+  padding: 5px 11px;
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  border-radius: var(--radius-pill);
+  background: rgba(0, 240, 255, 0.06);
+}
+
+/* Closing call to action */
+.home-cta { padding: 0 0 var(--sp-2xl); }
+
+.home-cta__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px 40px;
+}
+
+.home-cta__inner .section-title { margin: 0; }
+.home-cta__inner p { margin: 10px 0 0; color: #aebfcc; font-size: 17px; }
+
+@media (max-width: 1024px) {
+  .work-card,
+  .work-card--wide { grid-column: span 3; }
+  .work-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .stack__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .work-grid { grid-template-columns: 1fr; }
+  .work-card,
+  .work-card--wide,
+  .work-card:last-child:nth-child(odd) { grid-column: auto; }
+  .work-card__media,
+  .work-card--wide .work-card__media { aspect-ratio: 16 / 10; }
+  .stack__grid { grid-template-columns: 1fr; }
+  .home-cta__inner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card__link,
+  .work-card__media img,
+  .work-card__cta svg { transition: none; }
+  .work-card__link:hover,
+  .work-card__link:focus-visible,
+  .work-card__link:hover .work-card__media img,
+  .work-card__link:hover .work-card__cta svg { transform: none; }
 }

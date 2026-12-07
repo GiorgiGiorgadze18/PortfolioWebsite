@@ -237,19 +237,3 @@ $$('a[href^="#"]').forEach((link) => {
   });
 });
 
-/* ── About page: make first certificate View open in new tab and scroll it into view */
-(function setupFirstCertificateScroll() {
-  const firstCard = document.querySelector('.about-certs .project-card');
-  if (!firstCard) return;
-  const viewLink = firstCard.querySelector('.card-btn--primary');
-  if (!viewLink) return;
-  // Ensure opens in new tab so the page remains and we can scroll back to the card
-  viewLink.setAttribute('target', '_blank');
-  viewLink.setAttribute('rel', 'noopener noreferrer');
-  viewLink.addEventListener('click', (e) => {
-    // After opening the asset in a new tab, smoothly bring the card into view
-    setTimeout(() => {
-      firstCard.scrollIntoView({ behavior: motionPreference.matches ? 'instant' : 'smooth', block: 'center' });
-    }, 120);
-  });
-})();

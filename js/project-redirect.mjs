@@ -11,7 +11,7 @@ function clear() {
 }
 
 featured.addEventListener('click', event => {
-  const link = event.target.closest('.card-actions a.card-btn--primary');
+  const link = event.target.closest('a[data-project-link]');
   if (!link || event.defaultPrevented || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const id = link.closest('[data-project]')?.dataset.project;

@@ -1,5 +1,14 @@
 # Changelog
 
+## Portfolio review fixes — 2026-12-07
+
+- About: replace the certificate cards whose titles overlapped a blurred copy of the certificate with a three-column grid of framed thumbnails, issuer, year and a "View certificate" link that opens in a new tab. Fill the empty column with an At a glance panel (location, focus, experience, toolkit, availability, Let’s talk and Download CV). Add How I work steps and a closing call to action.
+- Home: rename Best Projects to Selected Work and rebuild the cards with the artwork above a separate text panel, including a one-line summary and a View/Explore link. Two product cards span the first row and three graphic cards the second, so no grid slot is left empty. Rebuild Technology stack as four tool groups. Use sentence case for section headings, list UI/UX and graphic design before IT support, use a GitHub icon in the hero links and replace Get in touch with Let’s talk.
+- Projects: shorten the page header so the 3D showroom starts at 401 CSS px at 1440×900 instead of 670 px. Place the shelf switch on the showroom heading row on desktop. Use the shared cyan accent for the hero, view and shelf switches, filters and loader. The 3D scene keeps its own lighting and project tints.
+- Site-wide: change the navigation, mobile menu and footer CTA from Connect to Let’s talk. On Contact, rename Coordinates to Profiles, add GitHub and use Available for work. Page-hero labels on About and Contact use cyan.
+- Repository: remove 11 unreferenced assets, including a duplicate 2 MB CV. Give the certificate files and two icons descriptive names without spaces. Add `_config.yml` so the Pages build leaves out `docs/`, `tests/`, `AGENTS.md` and the v0.14 source archive; all four stay in the repository. Remove the About certificate scroll helper from `js/main.js` and point the home redirect at `a[data-project-link]`.
+- Verification (Chromium 1243, viewport emulation only; no physical iPhone or Android testing): `final_qa.py` passes for all five pages at 11 viewports (Chromium only; WebKit is not installed here). axe reports no WCAG 2.2 AA violations on index, about, contact and projects, and 200% text reflow passes. `portfolio_interactions_browser.py` passes all five home redirects at 390 and 1280. On a fresh mobile visit in portrait and landscape, `projects.html` makes no request for the live apps. A local Jekyll 4.4 build produced no `docs/` or `tests/` output. `seo_browser.py` and `tablet_mobile.py` fail on the unchanged `HEAD` too: they expect the old Lab JSON-LD and five archive cards. Pull request: not yet created.
+
 ## Portfolio interaction refinements — 2026-11-29
 
 - Join the MeeTab room-status and forecast spotlights into single contours, with the room-status dot included. Frame the final Tsero profile controls together and go directly to the cart from the featured dish in its tour.

@@ -1168,9 +1168,9 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
     var(--clr-bg-deep);
 }
 
-/* Label uses pink on projects page */
+/* Page-hero labels use the shared cyan accent. */
 .projects-page-hero .section-label {
-  color: var(--clr-pink);
+  color: var(--clr-cyan);
 }
 
 .projects-list {

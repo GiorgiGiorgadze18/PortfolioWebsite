@@ -1,0 +1,7 @@
+# GitHub Pages (branch build) settings.
+# Internal working material stays in the repository but is not published to the site.
+exclude:
+  - docs/
+  - tests/
+  - AGENTS.md
+  - portfolio-3d-showroom-test-v14.zip
