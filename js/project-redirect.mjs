@@ -1,48 +1,31 @@
-import {ARCHIVE_PROJECTS} from '../data/projects.mjs';
-import {createLoader} from '../case-studies/shared/loader.mjs';
+import {openProjectLoader, warmProject, LOADER_FOR_PROJECT} from './project-loader.mjs';
 
 const featured = document.querySelector('#featured');
-const duration = 1400;
-let loader, frame;
+let loader;
 
-function clear() {
-  cancelAnimationFrame(frame);
-  loader = undefined;
+const projectLink = event => {
+  const link = event.target.closest?.('a[data-project-link]');
+  const id = link?.closest('[data-project]')?.dataset.project;
+  return link && LOADER_FOR_PROJECT[id] ? {link, id} : null;
+};
+
+// Start downloading as soon as a precise pointer rests on a card or it receives keyboard focus.
+// Touch visitors and "Save-Data" users download only after they choose a project.
+const canWarm = () => !navigator.connection?.saveData;
+for (const type of ['pointerover', 'focusin']) {
+  featured.addEventListener(type, event => {
+    if (event.pointerType === 'touch' || !canWarm()) return;
+    const hit = projectLink(event);
+    if (hit) warmProject(hit.id, hit.link.href);
+  });
 }
 
 featured.addEventListener('click', event => {
-  const link = event.target.closest('a[data-project-link]');
-  if (!link || event.defaultPrevented || event.button !== 0 ||
+  const hit = projectLink(event);
+  if (!hit || event.defaultPrevented || event.button !== 0 ||
       event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  const id = link.closest('[data-project]')?.dataset.project;
-  const project = ARCHIVE_PROJECTS.find(item => item.id === id);
-  if (!project) return;
   event.preventDefault();
   if (loader) return;
-
-  loader = createLoader(link, {
-    name: project.name,
-    color: project.accent,
-    loader: project.demo ? 'spotlight' : 'layers',
-    aspect: project.artAspect ?? (project.device === 'phone' ? .5 : 1.6),
-    count: 4,
-  }, clear);
-  const title = loader.overlay.querySelector('h2');
-  title.textContent = 'Redirecting to projects';
-  loader.status.textContent = project.name;
-  loader.overlay.querySelector('[role=progressbar]').setAttribute('aria-label', 'Redirect countdown');
-
-  const start = performance.now();
-  function tick(now) {
-    const progress = Math.max(0, Math.min(1, (now - start) / duration));
-    if (!loader.reduced || progress === 1) loader.update(progress);
-    if (progress < 1) frame = requestAnimationFrame(tick);
-    else location.assign(link.href);
-  }
-  frame = requestAnimationFrame(tick);
-});
-
-window.addEventListener('pagehide', () => {
-  loader?.remove();
-  clear();
+  loader = openProjectLoader(hit.link, hit.id, hit.link.href, () => { loader = undefined; });
+  if (!loader) location.assign(hit.link.href);
 });
