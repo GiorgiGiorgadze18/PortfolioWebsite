@@ -66,4 +66,15 @@ for (const project of ARCHIVE_PROJECTS) {
 }
 PROJECTS.find(project => project.id === 'jbl').featuredArtwork = 'meetab-desktop-home.webp';
 
+// Short, factual summary rows shown with each archive entry (taken from the descriptions above).
+const projectFacts = {
+ tsero: [['Role', 'Branding, logo, colour system, UI/UX, prototype'], ['Type', 'Personal portfolio concept']],
+ jbl: [['Role', 'UI/UX and front-end demo'], ['Type', 'Interactive web demo with sample data']],
+ tomford: [['Tool', 'Adobe Photoshop'], ['Focus', 'Lighting, texture, smoke and colour harmony'], ['Type', 'Independent design exercise']],
+ earthhour: [['Tool', 'Adobe Illustrator'], ['Focus', 'Custom vector shapes, path precision, typography'], ['Format', 'Scalable for print and digital']],
+ 'jbl-artwork': [['Tool', 'Adobe Photoshop'], ['Focus', 'Gradients, shadows and reflections'], ['Type', 'Advertising concept']],
+ portfolio: [['Stack', 'HTML, CSS, JavaScript, Three.js'], ['Type', 'Design and development, independent project']],
+};
+for (const project of ARCHIVE_PROJECTS) project.facts = projectFacts[project.id] || [];
+
 export {PROJECTS, ARCHIVE_PROJECTS};

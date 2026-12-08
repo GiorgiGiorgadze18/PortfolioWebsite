@@ -183,7 +183,7 @@
   .terminal-body .contact-panel__head { gap: 10px; margin-bottom: 14px; }
   .terminal-body .contact-panel__icon { width: 42px; height: 42px; padding: 10px; flex: none; }
   .terminal-body .contact-panel__title { font-size: clamp(1.15rem, 5.5vw, 1.55rem); }
-  .terminal-body .contact-panel__tag { font-size: 10px; overflow-wrap: anywhere; }
+  .terminal-body .contact-panel__tag { font-size: 11px; overflow-wrap: anywhere; }
   .terminal-boot { padding: 10px; margin-bottom: 14px; }
   .terminal-log { font-size: .73rem; }
   .terminal-body .contact-form,

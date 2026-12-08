@@ -67,3 +67,24 @@
   .project-view-controls { padding-block: 12px 8px; }
   .museum-heading { margin-bottom: 14px; }
 }
+
+/* ── Review fixes 2026-12-08 ── */
+/* Same content column and gutter as the navigation and every other page. */
+.container { max-width: var(--container-max, 1200px); padding-inline: var(--container-px, clamp(20px, 5vw, 56px)); }
+
+/* Nothing in the interface is set smaller than 11 px. */
+.eyebrow, .museum-meta, .frame-topline, .device-label small, .device-label strong, .stage-enter,
+.stage-left-caption, .interaction-hint, .text-control, .inspector-index, .inspector-kicker,
+.inspector-year, .inspector-buttons a, .filter, .archive-kind, .archive-action,
+.archive-image-unavailable, .demo-badge, .demo-instructions b, .demo-note, #reset-view,
+#try-preview, .stage-actions button, .stage-actions .interaction-hint, .footer-bottom span,
+.scroll-indicator span, .card-category { font-size: max(11px, 1em); }
+.eyebrow, .museum-meta, .frame-topline, .device-label small, .stage-left-caption,
+.interaction-hint, .text-control, .inspector-index, .inspector-kicker, .inspector-year,
+.inspector-buttons a, .filter, .archive-kind, .archive-action, .stage-actions button,
+.stage-actions .interaction-hint, #reset-view { font-size: 11px; }
+
+.project-facts { display: grid; gap: 6px; margin: 12px 0 4px; max-width: 72ch; }
+.project-facts div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.5; }
+.project-facts dt { color: var(--active-light, var(--clr-cyan)); font: 700 11px/1.6 "Space Grotesk", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.project-facts dd { margin: 0; color: #d6e6ec; }

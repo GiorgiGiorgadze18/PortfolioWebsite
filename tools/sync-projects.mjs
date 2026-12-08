@@ -46,9 +46,10 @@ const cards = ARCHIVE_PROJECTS.map(project => `<article class="archive-card" id=
     <h3>${escape(project.name)}</h3>
     <p>${escape(project.year)} · ${escape(project.device.toUpperCase())} DISPLAY</p>
     <details class="project-summary" id="project-${escape(project.slug)}">
-      <summary class="archive-action" data-explore="${escape(project.id)}" aria-label="About ${escape(project.name)}">About <span aria-hidden="true">↗</span></summary>
+      <summary class="archive-action" data-explore="${escape(project.id)}" aria-label="Details of ${escape(project.name)}">Details <span aria-hidden="true">↗</span></summary>
       <p>${escape(project.description)}</p>
-      <a href="${project.id === 'portfolio' ? 'index.html' : 'assets/' + escape(project.cover)}">${project.id === 'portfolio' ? 'Open portfolio' : 'View original'}</a>
+      <dl class="project-facts">${project.facts.map(([term, value]) => `<div><dt>${escape(term)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>
+      <a href="${project.id === 'portfolio' ? 'index.html' : 'assets/' + escape(project.cover)}">${project.id === 'portfolio' ? 'Open portfolio' : 'View artwork'}</a>
     </details>
   </div>
 </article>`).join('\n');

@@ -1,0 +1,19 @@
+/* Shared review fixes: larger touch targets without moving anything. Padding grows the clickable
+   box and an equal negative margin keeps the layout where it was. */
+.nav-link, .navbar__brand, .footer a:not(.btn), .site-footer a:not(.btn), .contact-card__link-text, .footer-connect {
+  padding-block: 9px;
+  margin-block: -9px;
+}
+.footer__nav a, .footer__contact a, .site-footer nav a { display: inline-flex; align-items: center; min-width: 32px; justify-content: center; }
+@media (pointer: coarse) {
+  .footer a:not(.btn), .site-footer a:not(.btn), .contact-card__link-text { padding-block: 12px; margin-block: -12px; }
+}
+
+/* Home hero: centre the photo and text as one composition instead of leaving the right half empty,
+   and let the headline use the width. */
+@media (min-width: 1025px) {
+  .hero__container { grid-template-columns: auto minmax(0, 600px); justify-content: center; gap: clamp(64px, 7vw, 112px); }
+  .hero__title { font-size: clamp(48px, 4.4vw, 64px); }
+  .hero__bio { font-size: 19px; max-width: 540px; }
+}
+.contact-panel__tag, .scroll-indicator span { font-size: 11px; }

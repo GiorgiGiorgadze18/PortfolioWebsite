@@ -1,5 +1,15 @@
 # Changelog
 
+## Site review follow-up — 2026-12-08
+
+- Projects: show the same counts in the showroom ("05 on display") and the archive (6 entries). Drop the Experiments filter, which only repeated one card, and give Development its count. Rename the archive link from "About" to "Details" and the artwork link from "View original" to "View artwork" in the archive and the phone dialog.
+- Projects: add short factual rows (Role/Tool/Focus/Type/Format/Stack) to every archive entry and the phone dialog, taken from the existing descriptions. These give the graphic works a little more substance without new claims.
+- Alignment: the Projects page used a 1210 px column with 32 px padding, so its content sat 29 px left of the navigation. It now uses the shared 1200 px column and gutter.
+- Legibility: nothing in the interface is set under 11 px (the showroom, archive, scroll hint and Contact tags were 7–10 px). Nav and footer links, contact links and the brand mark have a larger clickable area (28 px minimum on desktop, 44 px or more on touch) without moving anything.
+- Home: centre the hero photo and text as one block on desktop and enlarge the headline, and remove the tool chips from Core disciplines, which repeated the Technology stack.
+- Performance: resize five archive thumbnails to at most 960 px. The Projects page loses about 370 KB; the preload manifest drops from 1.0 MB to 627 KB.
+- Verification (Chromium emulation only; no physical iPhone or Android testing): `project_loader_browser.py` and `portfolio_interactions_browser.py` pass; all five loaders take 1.6 s on a fast link and the slow-link test is unchanged. No horizontal overflow or page error at 360, 390, 768, 1024, 1280 and 1920 px on all pages. Tap-target and text-size audits were re-run on the five pages at 1440 and 390 px. `final_qa.py` was not re-run (needs WebKit).
+
 ## Portfolio review fixes — 2026-12-07
 
 - About: replace the certificate cards whose titles overlapped a blurred copy of the certificate with a three-column grid of framed thumbnails, issuer, year and a "View certificate" link that opens in a new tab. Fill the empty column with an At a glance panel (location, focus, experience, toolkit, availability, Let’s talk and Download CV). Add How I work steps and a closing call to action.

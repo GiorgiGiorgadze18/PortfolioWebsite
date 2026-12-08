@@ -298,7 +298,7 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
 }
 
 .scroll-indicator span {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.25em;
   font-weight: 600;
   color: var(--clr-cyan);
@@ -1112,7 +1112,7 @@ button { background: none; border: none; cursor: pointer; font-family: inherit; 
 /* Category label — Space Grotesk Medium 500 per spec */
 .card-category {
   font-family: var(--ff-body);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
