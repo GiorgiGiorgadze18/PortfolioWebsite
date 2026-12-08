@@ -4,7 +4,7 @@
 
 - Projects archive: every card now keeps its "View artwork" button on one row at the bottom, whatever the length of the text above. The Description button (info icon) shows the full description and the Role/Tool/Focus/Type rows below it, each on its own line. They open on hover for a mouse, and on click, tap or Enter/Space for touch and keyboard. Escape closes them. Without JavaScript the text stays visible. On a phone an open card takes the full row.
 - The existing link to the case study (apps and the three graphic works) is now labelled "Case study" and the Portfolio card keeps "Details", since the former "Details" label did not say what it opens.
-- Verification (Chromium emulation only; no physical iPhone or Android testing): artwork buttons share one y position per row at 1440 and 390 px; hover, hover-then-click pin, click, keyboard, Escape and phone tap behave as described; Case study and the phone dialog still open; the two regression suites pass; no horizontal overflow from 360 to 1920 px. `final_qa.py` was not re-run (needs WebKit).
+- Verification (Chromium emulation only; no physical iPhone or Android testing): artwork buttons share one y position per row at 1440 and 390 px; hover, hover-then-click pin, click, keyboard, Escape and phone tap behave as described; Case study and the phone dialog still open; the two regression suites pass; no horizontal overflow from 360 to 1920 px. `final_qa.py` was not re-run (needs WebKit). [PR #37](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/37)
 
 ## Site review follow-up — 2026-12-08
 
@@ -14,7 +14,7 @@
 - Legibility: nothing in the interface is set under 11 px (the showroom, archive, scroll hint and Contact tags were 7–10 px). Nav and footer links, contact links and the brand mark have a larger clickable area (28 px minimum on desktop, 44 px or more on touch) without moving anything.
 - Home: centre the hero photo and text as one block on desktop and enlarge the headline, and remove the tool chips from Core disciplines, which repeated the Technology stack.
 - Performance: resize five archive thumbnails to at most 960 px. The Projects page loses about 370 KB; the preload manifest drops from 1.0 MB to 627 KB.
-- Verification (Chromium emulation only; no physical iPhone or Android testing): `project_loader_browser.py` and `portfolio_interactions_browser.py` pass; all five loaders take 1.6 s on a fast link and the slow-link test is unchanged. No horizontal overflow or page error at 360, 390, 768, 1024, 1280 and 1920 px on all pages. Tap-target and text-size audits were re-run on the five pages at 1440 and 390 px. `final_qa.py` was not re-run (needs WebKit).
+- Verification (Chromium emulation only; no physical iPhone or Android testing): `project_loader_browser.py` and `portfolio_interactions_browser.py` pass; all five loaders take 1.6 s on a fast link and the slow-link test is unchanged. No horizontal overflow or page error at 360, 390, 768, 1024, 1280 and 1920 px on all pages. Tap-target and text-size audits were re-run on the five pages at 1440 and 390 px. `final_qa.py` was not re-run (needs WebKit). [PR #37](https://github.com/GiorgiGiorgadze18/PortfolioWebsite/pull/37)
 
 ## Portfolio review fixes — 2026-12-07
 
