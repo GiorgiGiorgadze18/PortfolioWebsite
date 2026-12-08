@@ -1,5 +1,11 @@
 # Changelog
 
+## Archive card layout — 2026-12-08
+
+- Projects archive: every card now keeps its "View artwork" button on one row at the bottom, whatever the length of the text above. The Description button (info icon) shows the full description and the Role/Tool/Focus/Type rows below it, each on its own line. They open on hover for a mouse, and on click, tap or Enter/Space for touch and keyboard. Escape closes them. Without JavaScript the text stays visible. On a phone an open card takes the full row.
+- The existing link to the case study (apps and the three graphic works) is now labelled "Case study" and the Portfolio card keeps "Details", since the former "Details" label did not say what it opens.
+- Verification (Chromium emulation only; no physical iPhone or Android testing): artwork buttons share one y position per row at 1440 and 390 px; hover, hover-then-click pin, click, keyboard, Escape and phone tap behave as described; Case study and the phone dialog still open; the two regression suites pass; no horizontal overflow from 360 to 1920 px. `final_qa.py` was not re-run (needs WebKit).
+
 ## Site review follow-up — 2026-12-08
 
 - Projects: show the same counts in the showroom ("05 on display") and the archive (6 entries). Drop the Experiments filter, which only repeated one card, and give Development its count. Rename the archive link from "About" to "Details" and the artwork link from "View original" to "View artwork" in the archive and the phone dialog.

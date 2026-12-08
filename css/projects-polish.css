@@ -84,7 +84,46 @@
 .inspector-buttons a, .filter, .archive-kind, .archive-action, .stage-actions button,
 .stage-actions .interaction-hint, #reset-view { font-size: 11px; }
 
-.project-facts { display: grid; gap: 6px; margin: 12px 0 4px; max-width: 72ch; }
+/* Archive cards: equal-height cards, the artwork button pinned to one row, and a drop-down description. */
+.archive-card { display: flex; flex-direction: column; }
+.archive-info { flex: 1; display: flex; flex-direction: column; }
+.archive-info .archive-meta { margin: 0 0 14px; }
+
+.archive-desc-toggle {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 36px;
+  padding: 6px 12px; border: 1px solid rgba(0, 240, 255, .28); border-radius: 999px; background: rgba(0, 240, 255, .05);
+  color: #cfe3ea; font: 700 11px/1 "Space Grotesk", sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.archive-desc-toggle:hover, .archive-desc-toggle:focus-visible, .archive-card.is-open .archive-desc-toggle {
+  border-color: var(--active-light, var(--clr-cyan)); background: rgba(255, 255, 255, .06); color: #fff;
+}
+.archive-desc-toggle__icon { color: var(--active-light, var(--clr-cyan)); flex: none; }
+.archive-desc-toggle__chevron { transition: transform .25s; }
+.archive-card.is-open .archive-desc-toggle__chevron { transform: rotate(180deg); }
+
+.archive-desc { display: grid; grid-template-rows: 1fr; }
+.archive-desc__inner { min-height: 0; overflow: hidden; }
+.archive-desc p { margin: 14px 0 0; max-width: 72ch; font-size: 12.5px; line-height: 1.65; color: #c1d8e4; }
+html.archive-js .archive-desc { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+html.archive-js .archive-card.is-open .archive-desc { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease, visibility 0s; }
+
+.project-facts { display: grid; gap: 6px; margin: 12px 0 0; }
 .project-facts div { display: grid; grid-template-columns: 56px 1fr; gap: 10px; font-size: 12.5px; line-height: 1.5; }
 .project-facts dt { color: var(--active-light, var(--clr-cyan)); font: 700 11px/1.6 "Space Grotesk", sans-serif; letter-spacing: .12em; text-transform: uppercase; }
 .project-facts dd { margin: 0; color: #d6e6ec; }
+
+.archive-actions { margin-top: auto; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; }
+.archive-actions .project-summary summary { min-height: 36px; }
+.archive-view {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border: 1px solid var(--active-light, var(--clr-cyan)); border-radius: 999px;
+  color: #fff; font: 700 11px/1 "Space Grotesk", sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s;
+}
+.archive-view:hover, .archive-view:focus-visible { background: color-mix(in srgb, var(--active-light, #00f0ff) 22%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  html.archive-js .archive-desc, html.archive-js .archive-card.is-open .archive-desc, .archive-desc-toggle__chevron { transition: none; }
+}
+/* Two-column phone grid: an open description takes the full row so the text is not squeezed. */
+@media (max-width: 780px) {
+  .archive-card.is-open { grid-column: 1 / -1; }
+}
