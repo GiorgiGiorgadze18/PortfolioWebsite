@@ -1,5 +1,13 @@
 # Changelog
 
+## Offers for Tsero and MeeTab — 2026-12-10
+
+- Add an "Available for your business" block to the Tsero and MeeTab cards on Home and in the Projects archive: a badge, one value line, a "from" price and two buttons, in each project's own colour (Tsero #FF3316, MeeTab #FA6E5F). The existing artwork link, Case study link and loaders are unchanged.
+- "Get this for your business" opens a panel with the facts that are true of the project, what you get, ideal customers, what is and is not included, delivery time, three packages and an inquiry form. The form uses the Contact page's Formspree endpoint and falls back to a prefilled email link. "Request a demo" opens the MeeTab sample-data demo on a computer, and the same panel (subject "Demo request") on phones, tablets and for Tsero.
+- All sales text, prices and links are in `data/offers.mjs`; see `docs/OFFERS.md`. Prices, delivery times, the Fiverr link and the contact email are `TODO_EDIT_ME` placeholders: the site shows "Pricing on request", "Agreed per project", hides the Fiverr button and uses the footer email until they are filled in. No review, client name, rating or usage figure is shown.
+- The panel code loads on first use. Card blocks are static HTML written by `tools/sync-projects.mjs`, so cards do not shift when scripts run.
+- Verification (Chromium emulation only; no physical iPhone or Android testing): `tests/offers_browser.py` passes (card blocks, panel, package subject, form failure and success with intercepted requests, Escape and focus return, MeeTab demo in a new tab on desktop, panel on phone portrait and landscape with no live-app request, keyboard and reduced motion). `project_loader_browser.py` and `portfolio_interactions_browser.py` still pass, and Case study, loaders, the constellation background, Contact form and CV respond as before. `showroom-browser.py` still expects five archive cards and was already failing before this change. Branch `sell-projects`; not merged or deployed.
+
 ## Archive card layout — 2026-12-08
 
 - Projects archive: every card now keeps its "View artwork" button on one row at the bottom, whatever the length of the text above. The Description button (info icon) shows the full description and the Role/Tool/Focus/Type rows below it, each on its own line. They open on hover for a mouse, and on click, tap or Enter/Space for touch and keyboard. Escape closes them. Without JavaScript the text stays visible. On a phone an open card takes the full row.
