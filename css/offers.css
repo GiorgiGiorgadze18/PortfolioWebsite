@@ -20,7 +20,24 @@
 }
 .offer__badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--offer-accent); flex: none; }
 .offer__price { font: 500 12px/1 "Space Grotesk", sans-serif; color: rgba(255, 255, 255, .62); }
-.offer__price b { color: #fff; font-weight: 700; }
+.offer__badge.is-sold { color: rgba(255, 255, 255, .78); }
+.offer__badge.is-sold i { background: rgba(255, 255, 255, .5); }
+
+/* EN / ქარ switch: on the card it sits at the end of the top row, in the panel next to Close. */
+.offer__lang { display: inline-flex; margin-left: auto; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: 2px; }
+.offer__lang button {
+  min-width: 36px; min-height: 28px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; cursor: pointer;
+  font: 700 11px/1 "Space Grotesk", "Noto Sans Georgian", sans-serif; letter-spacing: .06em; color: rgba(255, 255, 255, .66);
+  transition: background-color .2s ease, color .2s ease;
+}
+.offer__lang button:hover { color: #fff; }
+.offer__lang button[aria-pressed="true"] { background: color-mix(in srgb, var(--offer-accent) 22%, transparent); color: #fff; }
+.offer__lang button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+/* Georgian has no uppercase and needs a font with its glyphs. */
+:is(.offer, .offer-panel):lang(ka) { font-family: "Noto Sans Georgian", "BPG Arial", "Sylfaen", "Inter", sans-serif; }
+:is(.offer, .offer-panel):lang(ka) :is(.offer__badge, .offer__price, .offer__btn, h3, .offer-terms dt, .offer-pack__name, .offer-trust li, .offer-form label) {
+  font-family: "Noto Sans Georgian", "BPG Arial", "Sylfaen", "Space Grotesk", sans-serif; letter-spacing: .02em; text-transform: none;
+}
 .offer__line { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, .72); }
 .offer__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
 
@@ -34,7 +51,7 @@
 .offer__btn--primary:hover { background: color-mix(in srgb, var(--offer-accent) 86%, #fff); }
 .offer__btn--ghost { background: transparent; color: #fff; }
 .offer__btn--ghost:hover { background: color-mix(in srgb, var(--offer-accent) 18%, transparent); }
-.offer__btn:focus-visible, .offer-close:focus-visible, .offer-pack:has(input:focus-visible), .offer-form :is(input, textarea):focus-visible, .offer-fiverr:focus-visible {
+.offer__btn:focus-visible, .offer-close:focus-visible, .offer-pack:has(input:focus-visible), .offer-form :is(input, textarea):focus-visible {
   outline: 2px solid #fff; outline-offset: 2px;
 }
 
@@ -71,12 +88,15 @@ html.offer-open { overflow: hidden; }
 @keyframes offer-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 .offer-panel { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 28px clamp(18px, 4vw, 36px) 30px; }
+.offer-tools { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 10px; }
+.offer-tools .offer__lang { margin-left: 0; }
 .offer-close {
-  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px;
+  display: grid; place-items: center; width: 40px; height: 40px;
   border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: transparent; color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
 }
 .offer-close:hover { border-color: var(--offer-accent); }
-.offer-head { padding-right: 48px; }
+.offer-head { padding-right: 150px; }
+@media (max-width: 559px) { .offer-head { padding-right: 0; padding-top: 34px; } }
 .offer-head h2 { margin: 12px 0 8px; font: 800 clamp(22px, 3.4vw, 30px)/1.15 "Inter", sans-serif; letter-spacing: -.01em; }
 .offer-lead { margin: 0; max-width: 62ch; color: rgba(255, 255, 255, .74); font-size: 15px; line-height: 1.6; }
 .offer-trust { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
@@ -95,8 +115,20 @@ html.offer-open { overflow: hidden; }
 .offer-list.is-no li::before { background: transparent; border: 1.5px solid rgba(255, 255, 255, .45); }
 .offer-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
 @media (min-width: 560px) { .offer-cols { grid-template-columns: 1fr 1fr; } }
-.offer-delivery { margin: 22px 0 0; font-size: 14px; color: rgba(255, 255, 255, .84); }
-.offer-delivery b { font: 700 11px "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-right: 8px; color: color-mix(in srgb, var(--offer-accent) 80%, #fff); }
+.offer-list.is-note li::before { width: 6px; height: 2px; border-radius: 1px; top: .72em; }
+.offer-list.is-note li { color: rgba(255, 255, 255, .74); }
+.offer-terms { display: grid; gap: 10px; margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(255, 255, 255, .1); }
+.offer-terms div { display: grid; grid-template-columns: 92px 1fr; gap: 12px; }
+.offer-terms dt { font: 700 11px/1.6 "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--offer-accent) 80%, #fff); }
+.offer-terms dd { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .84); }
+.offer-demo-note { margin-top: 12px; padding: 10px 14px; border-left: 2px solid var(--offer-accent); background: rgba(255, 255, 255, .03); }
+.offer-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
+.offer-steps li { counter-increment: step; position: relative; padding-left: 34px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .84); }
+.offer-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--offer-accent) 60%, transparent); font: 700 11px/1 "Space Grotesk", sans-serif; color: #fff;
+}
+.offer-privacy { margin: 0; font-size: 12px; line-height: 1.55; color: rgba(255, 255, 255, .6); }
 
 .offer-packages { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
 .offer-packages legend { padding: 0; }
@@ -127,10 +159,8 @@ html.offer-open { overflow: hidden; }
 .offer-status[data-state="success"] { color: #8be3b0; }
 .offer-status[data-state="error"] { color: #ffb4a8; }
 .offer-status a { color: #fff; }
-.offer-fiverr { color: rgba(255, 255, 255, .78); font-size: 13px; text-underline-offset: 3px; }
-.offer-fiverr:hover { color: #fff; }
 
-/* Demo request mode: the form is the whole point, so the package picker is hidden. */
+/* Demo question (phones and tablets): the package picker is not needed. */
 .offer-dialog[data-mode="demo"] .offer-packages { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -144,3 +174,20 @@ html.offer-open { overflow: hidden; }
 @media (max-width: 879px) {
   .offer-dialog[data-mode="demo"] .offer-order { order: -1; }
 }
+
+.offer-form__title { margin-bottom: 0 !important; }
+.offer-order > h3 { margin-top: 26px; }
+.offer-form > h3:first-child { margin-top: 0; }
+.offer-dialog[data-mode="demo"] .offer-form { margin-top: 0; }
+
+/* 3D showroom inspector: one quiet text link under the artwork button. */
+.inspector-offer {
+  display: block; width: 100%; min-height: 40px; margin-top: 10px; padding: 10px 2px; border: 0; border-top: 1px solid rgba(255, 255, 255, .1);
+  background: none; color: rgba(255, 255, 255, .78); text-align: left; cursor: pointer;
+  font: 600 11px/1.4 "Space Grotesk", sans-serif; letter-spacing: .06em; transition: color .2s ease;
+}
+.inspector-offer[hidden] { display: none; }
+.inspector-buttons:has(.inspector-offer:not([hidden])) { flex-wrap: wrap; }
+.inspector-buttons .inspector-offer { flex: 1 0 100%; order: 10; }
+.inspector-offer:hover { color: var(--active-light, #fff); }
+.inspector-offer:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

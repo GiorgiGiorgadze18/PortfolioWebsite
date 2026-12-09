@@ -2,27 +2,32 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {ARCHIVE_PROJECTS} from '../data/projects.mjs';
-import {OFFERS, isPlaceholder, priceText, offerForProject} from '../data/offers.mjs';
+import {OFFERS, OFFER_SETTINGS, tr, offerForProject} from '../data/offers.mjs';
 
 const path = fileURLToPath(new URL('../index.html', import.meta.url));
 const source = readFileSync(path, 'utf8');
 const escape = value => String(value).replaceAll('&', '&amp;')
   .replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-// "Available for your business" block shown on the Tsero and MeeTab cards (data/offers.mjs).
+// Offer block shown on the Tsero and MeeTab cards (data/offers.mjs). English is printed in the page;
+// the Georgian text rides along in data-ka and js/offers.mjs swaps it in when the visitor picks ქარ.
+const bi = value => `${escape(tr(value, 'en'))}" data-ka="${escape(tr(value, 'ka'))}`;
+const say = (tag, cls, value, extra = '') => `<${tag} class="${cls}"${extra} data-en="${bi(value)}">${escape(tr(value, 'en'))}</${tag}>`;
 function offerBlock(offer) {
-  const price = isPlaceholder(offer.priceFrom)
-    ? `<span class="offer__price is-request">${escape(priceText(offer.priceFrom))}</span>`
-    : `<span class="offer__price">From <b>${escape(offer.priceFrom)}</b></span>`;
-  const demo = offer.demo.kind === 'live'
-    ? `<a class="offer__btn offer__btn--ghost" href="${escape(offer.demo.url)}" target="_blank" rel="noopener" data-offer-demo="${escape(offer.slug)}">Request a demo</a>`
-    : `<button type="button" class="offer__btn offer__btn--ghost" data-offer-demo="${escape(offer.slug)}">Request a demo</button>`;
-  return `<div class="offer" data-offer="${escape(offer.slug)}" style="--offer-accent:${escape(offer.accent)}">
-      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>${escape(offer.badge)}</span>${price}</div>
-      <p class="offer__line">${escape(offer.valueProp)}</p>
+  const head = `<div class="offer" data-offer="${escape(offer.slug)}" data-status="${escape(offer.status)}" style="--offer-accent:${escape(offer.accent)}">`;
+  const langs = `<div class="offer__lang" role="group" aria-label="Language"><button type="button" data-offer-lang="en" aria-pressed="true">EN</button><button type="button" data-offer-lang="ka" aria-pressed="false" lang="ka" aria-label="ქართული">ქარ</button></div>`;
+  if (offer.status === 'sold') {
+    return `${head}
+      <div class="offer__top"><span class="offer__badge is-sold"><i aria-hidden="true"></i>${say('span', 'offer__t', {en: 'Sold', ka: 'გაყიდულია'})}</span>${langs}</div>
+      ${say('p', 'offer__line', offer.soldLine)}
+    </div>`;
+  }
+  return `${head}
+      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>${say('span', 'offer__t', offer.badge)}</span>${say('span', 'offer__price', OFFER_SETTINGS.price)}${langs}</div>
+      ${say('p', 'offer__line', offer.valueProp)}
       <div class="offer__actions">
-        <button type="button" class="offer__btn offer__btn--primary" data-offer-open="${escape(offer.slug)}" aria-haspopup="dialog">Get this for your business</button>
-        ${demo}
+        ${say('button', 'offer__btn offer__btn--primary', offer.cta, ` type="button" data-offer-open="${escape(offer.slug)}" aria-haspopup="dialog"`)}
+        ${say('a', 'offer__btn offer__btn--ghost', {en: 'Try a demo', ka: 'სცადე დემო'}, ` href="${escape(offer.demo.url)}" target="_blank" rel="noopener" data-offer-demo="${escape(offer.slug)}"`)}
       </div>
     </div>`;
 }
