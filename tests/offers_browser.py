@@ -44,8 +44,10 @@ with sync_playwright() as p:
         for slug, (colour, name) in OFFERS.items():
             block = page.locator(f'.offer[data-offer={slug}]')
             assert block.evaluate("e=>getComputedStyle(e).getPropertyValue('--offer-accent').trim().toLowerCase()") == colour.lower()
-            expect(block.get_by_role('button', name='Get this for your business')).to_be_visible()
-            expect(block.get_by_text('Request a demo')).to_be_visible()
+            expect(block.locator('[data-offer-open]')).to_be_visible()
+            expect(block.get_by_role('link', name='Try a demo')).to_be_visible()
+            expect(block.get_by_text('Price by agreement')).to_be_visible()
+        assert page.locator('text=/fiverr/i').count() == 0 and 'TODO_EDIT_ME' not in page.content()
         # existing View / About behaviour stays: the artwork link and the case-study trigger are still there.
         if label == 'home':
             assert page.locator('.work-card--offer a[data-project-link]').count() == 2
@@ -65,15 +67,31 @@ with sync_playwright() as p:
     dialog = page.locator('dialog.offer-dialog')
     expect(dialog).to_be_visible()
     expect(dialog.get_by_role('heading', name=re.compile('MeeTab'))).to_be_visible()
-    for fact in ('Google Calendar integration', 'PostgreSQL', 'Hosted on Render', 'Android tablet deployment', 'IT-support feature', 'Georgian UI'):
-        expect(dialog.locator('.offer-trust').get_by_text(fact)).to_be_visible()
-    assert dialog.locator('input[name=package]').count() == 3
-    assert dialog.locator('.offer-fiverr').count() == 0, 'placeholder Fiverr link must stay hidden'
+    for fact in ('Google Calendar', 'PostgreSQL', 'Hosted on Render', 'Android tablets', 'Tested with 12 rooms', 'Georgian UI'):
+        expect(dialog.locator('.offer-trust').get_by_text(fact, exact=True)).to_be_visible()
+    assert dialog.locator('input[name=package]').count() == 2
+    for text in ('Price by agreement', 'bank transfer', 'What happens next', 'Formspree'):
+        expect(dialog.get_by_text(re.compile(text, re.I)).first).to_be_visible()
+    assert dialog.locator('.offer-steps li').count() == 4
+    assert 'fiverr' not in dialog.inner_text().lower() and 'TODO_EDIT_ME' not in dialog.inner_html()
     page.wait_for_timeout(450)  # let the fade-in finish
     page.screenshot(path=str(OUT / 'panel-meetab-desktop.png'))
-    dialog.get_by_text('Setup + Branding').click()
-    assert dialog.locator('input[name=_subject]').input_value() == 'Inquiry: MeeTab — Setup + Branding'
-    assert 'Setup + Branding' in dialog.locator('textarea').input_value()
+    dialog.get_by_text('Installation + monthly support').click()
+    assert dialog.locator('input[name=_subject]').input_value() == 'Inquiry: MeeTab — Installation + monthly support'
+    assert 'Installation + monthly support' in dialog.locator('textarea').input_value()
+    # Language switch keeps typed details and the chosen option; the subject stays English for the inbox.
+    dialog.locator('input[name=name]').fill('Test Visitor')
+    dialog.locator('[data-offer-lang=ka]').click()
+    expect(dialog.get_by_role('heading', name=re.compile('თქვენი ოფისისთვის'))).to_be_visible()
+    assert dialog.locator('input[name=name]').input_value() == 'Test Visitor'
+    assert dialog.locator('input[data-id=support]').is_checked()
+    assert dialog.locator('input[name=_subject]').input_value() == 'Inquiry: MeeTab — Installation + monthly support'
+    assert dialog.locator('input[name=language]').input_value() == 'Georgian'
+    expect(page.locator('#featured .offer[data-offer=tsero] [data-offer-open]')).to_have_text('Tsero-ს შეძენა')
+    page.wait_for_timeout(450)
+    page.screenshot(path=str(OUT / 'panel-meetab-ka.png'))
+    dialog.locator('[data-offer-lang=en]').click()
+    expect(dialog.get_by_role('heading', name=re.compile('For your office'))).to_be_visible()
     # 3. Form failure falls back to a prefilled mailto; success shows thanks. Nothing real is sent.
     dialog.locator('input[name=name]').fill('Test Visitor'); dialog.locator('input[name=email]').fill('visitor@example.com')
     dialog.get_by_role('button', name='Send inquiry').click()
@@ -85,26 +103,23 @@ with sync_playwright() as p:
     page.unroute(ENDPOINT)
     page.route(ENDPOINT, lambda route: route.fulfill(status=200, content_type='application/json', body='{"ok":true}'))
     dialog.get_by_role('button', name='Send inquiry').click()
-    expect(dialog.locator('.offer-status')).to_have_text('Thank you. Your message was sent.')
+    expect(dialog.locator('.offer-status')).to_contain_text('Thank you. Your message was sent.')
     page.keyboard.press('Escape')
     expect(dialog).not_to_be_visible()
     expect(trigger).to_be_focused()
     results['panel_desktop'] = 'open, facts, package subject, mailto fallback, success, Escape + focus return'
     assert not [e for e in errors if 'ERR_FAILED' not in e], errors  # the aborted inquiry request is intentional
 
-    # 4. Demo routing on a computer: MeeTab opens the live demo in a new tab, Tsero opens the panel.
-    with ctx.expect_page() as popup:
-        page.locator('.offer[data-offer=meetab] [data-offer-demo]').click()
-    demo = popup.value
-    demo.wait_for_load_state('domcontentloaded')
-    assert demo.url.endswith('showroom/meetab-demo.html'), demo.url
-    demo.close()
-    page.locator('.offer[data-offer=tsero] [data-offer-demo]').click()
-    expect(dialog).to_be_visible()
-    assert dialog.locator('input[name=_subject]').input_value() == 'Demo request: Tsero'
-    assert dialog.locator('.offer-packages').is_hidden()
-    page.keyboard.press('Escape')
-    results['demo_desktop'] = 'MeeTab live demo in a new tab; Tsero demo request panel'
+    # 4. Try a demo on a computer: both open the interactive demo already on this site, in a new tab.
+    for slug, path in (('meetab', 'showroom/meetab-demo.html'), ('tsero', 'showroom/tsero/index.html?start=home')):
+        with ctx.expect_page() as popup:
+            page.locator(f'.offer[data-offer={slug}] [data-offer-demo]').click()
+        demo = popup.value
+        demo.wait_for_load_state('domcontentloaded')
+        assert demo.url.endswith(path), demo.url
+        demo.close()
+    expect(dialog).not_to_be_visible()
+    results['demo_desktop'] = 'Try a demo opens the MeeTab and Tsero demos in a new tab'
     ctx.close()
 
     # 5. Projects page: the same panel opens from the archive, and the case study still opens.
@@ -112,6 +127,10 @@ with sync_playwright() as p:
     go_projects(page)
     page.locator('.offer[data-offer=tsero] [data-offer-open]').click()
     expect(page.locator('dialog.offer-dialog')).to_be_visible()
+    expect(page.locator('#offer-title')).to_have_text('Tsero · Exclusive sale')
+    assert page.locator('dialog.offer-dialog input[name=package]').count() == 0
+    for text in ('Front-end code', 'Vector', 'brand guide', 'UI kit', 'placeholder restaurant photos', 'rare exception'):
+        expect(page.locator('dialog.offer-dialog').get_by_text(re.compile(text, re.I)).first).to_be_visible()
     page.wait_for_timeout(450)  # let the fade-in finish
     page.screenshot(path=str(OUT / 'panel-tsero-desktop.png'))
     page.keyboard.press('Escape')
@@ -119,6 +138,34 @@ with sync_playwright() as p:
     expect(page.locator('.app-study[open]')).to_have_count(1, timeout=15000)
     assert not errors, errors
     results['projects_page'] = 'panel opens; Tsero case study still opens'
+    ctx.close()
+
+    # 5b. 3D showroom: one quiet link in the inspector of Tsero and MeeTab only; Escape closes the panel, not the project.
+    ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); page = ctx.new_page(); errors = []; watch(page, errors)
+    page.goto(base + 'projects.html?view=3d', timeout=90000)
+    stage = page.locator('#museum-frame')
+    link = page.locator('#inspector-offer')
+    stage.locator('.device-label[data-id="tsero"]').click()
+    expect(link).to_have_text('Exclusive sale · ask about buying →')
+    link.click()
+    expect(page.locator('#offer-title')).to_have_text('Tsero · Exclusive sale')
+    page.keyboard.press('Escape')
+    expect(page.locator('dialog.offer-dialog')).not_to_be_visible()
+    expect(page.locator('#project-inspector')).to_have_attribute('aria-hidden', 'false')
+    expect(link).to_be_focused()
+    page.wait_for_timeout(600)
+    stage.screenshot(path=str(OUT / 'showroom-inspector-tsero.png'))
+    page.locator('#reset-view').click()
+    stage.locator('.device-label[data-id="jbl"]').click()
+    expect(link).to_have_text('Available for your office →')
+    page.locator('#reset-view').click()
+    page.get_by_role('button', name='Graphic Design', exact=True).click()
+    page.wait_for_timeout(1500)
+    stage.locator('.device-label[data-id="tomford"]').click()
+    expect(page.locator('#inspector-title')).to_have_text('Tom Ford Tobacco Vanille')
+    expect(link).to_be_hidden()
+    assert not [e for e in errors if 'GL_' not in e], errors
+    results['showroom'] = 'inspector link on Tsero and MeeTab only; Escape closes the panel and keeps the project open'
     ctx.close()
 
     # 6. Phones: no live app is requested; the panel fits and scrolls; keyboard reaches the buttons.
@@ -130,7 +177,8 @@ with sync_playwright() as p:
         page.locator('.offer[data-offer=meetab] [data-offer-demo]').tap()
         dialog = page.locator('dialog.offer-dialog')
         expect(dialog).to_be_visible()
-        assert dialog.locator('input[name=_subject]').input_value() == 'Demo request: MeeTab'
+        assert dialog.locator('input[name=_subject]').input_value() == 'Demo question: MeeTab'
+        assert dialog.locator('.offer-packages').count() == 0 or dialog.locator('.offer-packages').is_hidden()
         expect(dialog.get_by_text('runs on a computer')).to_be_visible()
         box = dialog.bounding_box()
         assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= viewport['width'] + 0.5 and box['y'] + box['height'] <= viewport['height'] + 0.5, box
