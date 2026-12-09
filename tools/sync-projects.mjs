@@ -2,13 +2,32 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {ARCHIVE_PROJECTS} from '../data/projects.mjs';
+import {OFFERS, isPlaceholder, priceText, offerForProject} from '../data/offers.mjs';
 
 const path = fileURLToPath(new URL('../index.html', import.meta.url));
 const source = readFileSync(path, 'utf8');
 const escape = value => String(value).replaceAll('&', '&amp;')
   .replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// "Available for your business" block shown on the Tsero and MeeTab cards (data/offers.mjs).
+function offerBlock(offer) {
+  const price = isPlaceholder(offer.priceFrom)
+    ? `<span class="offer__price is-request">${escape(priceText(offer.priceFrom))}</span>`
+    : `<span class="offer__price">From <b>${escape(offer.priceFrom)}</b></span>`;
+  const demo = offer.demo.kind === 'live'
+    ? `<a class="offer__btn offer__btn--ghost" href="${escape(offer.demo.url)}" target="_blank" rel="noopener" data-offer-demo="${escape(offer.slug)}">Request a demo</a>`
+    : `<button type="button" class="offer__btn offer__btn--ghost" data-offer-demo="${escape(offer.slug)}">Request a demo</button>`;
+  return `<div class="offer" data-offer="${escape(offer.slug)}" style="--offer-accent:${escape(offer.accent)}">
+      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>${escape(offer.badge)}</span>${price}</div>
+      <p class="offer__line">${escape(offer.valueProp)}</p>
+      <div class="offer__actions">
+        <button type="button" class="offer__btn offer__btn--primary" data-offer-open="${escape(offer.slug)}" aria-haspopup="dialog">Get this for your business</button>
+        ${demo}
+      </div>
+    </div>`;
+}
 const catalogue = new Map(ARCHIVE_PROJECTS.map(project => [project.id, project]));
-const result = source.replace(
+const featured = source.replace(
   /<article class="project-card" data-project="([^"]+)"[^>]*>[\s\S]*?<\/article>/g,
   (card, id) => {
     const project = catalogue.get(id);
@@ -29,6 +48,11 @@ const result = source.replace(
       .replace(/href="projects.html[^"]*"/g, 'href="' + escape(href) + '"');
   },
 );
+
+const result = featured.replace(/<!-- OFFER:([a-z]+) -->[\s\S]*?<!-- \/OFFER:\1 -->/g, (block, slug) => {
+  if (!OFFERS[slug]) throw new Error('Unknown offer: ' + slug);
+  return `<!-- OFFER:${slug} -->\n          ${offerBlock(OFFERS[slug])}\n          <!-- /OFFER:${slug} -->`;
+});
 
 if (process.argv.includes('--check')) {
   if (result !== source) throw new Error('Featured metadata is stale. Run node tools/sync-projects.mjs');
@@ -55,6 +79,7 @@ const cards = ARCHIVE_PROJECTS.map(project => {
       <p>${escape(project.description)}</p>
       <dl class="project-facts">${facts}</dl>
     </div></div>
+    ${offerForProject(project.id) ? offerBlock(offerForProject(project.id)) : ''}
     <div class="archive-actions">
       <details class="project-summary" id="project-${escape(project.slug)}">
         <summary class="archive-action" data-explore="${escape(project.id)}" aria-label="${label} of ${escape(project.name)}">${label} <span aria-hidden="true">↗</span></summary>
