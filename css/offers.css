@@ -1,0 +1,146 @@
+/* "Available for your business": card layer and the inquiry panel.
+   Calm surfaces, one accent colour per project (--offer-accent), no glow or texture effects. */
+
+/* ── Card layer ── */
+.offer {
+  --offer-accent: #00f0ff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid color-mix(in srgb, var(--offer-accent) 26%, transparent);
+  background: color-mix(in srgb, var(--offer-accent) 5%, transparent);
+  text-align: left;
+}
+.offer__top { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+.offer__badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 700 11px/1 "Space Grotesk", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--offer-accent) 78%, #fff);
+}
+.offer__badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--offer-accent); flex: none; }
+.offer__price { font: 500 12px/1 "Space Grotesk", sans-serif; color: rgba(255, 255, 255, .62); }
+.offer__price b { color: #fff; font-weight: 700; }
+.offer__line { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255, 255, 255, .72); }
+.offer__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+
+.offer__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--offer-accent); border-radius: 999px; cursor: pointer; text-decoration: none;
+  font: 700 12px/1 "Space Grotesk", sans-serif; letter-spacing: .06em; white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+.offer__btn--primary { background: var(--offer-accent); color: #0b0f1a; }
+.offer__btn--primary:hover { background: color-mix(in srgb, var(--offer-accent) 86%, #fff); }
+.offer__btn--ghost { background: transparent; color: #fff; }
+.offer__btn--ghost:hover { background: color-mix(in srgb, var(--offer-accent) 18%, transparent); }
+.offer__btn:focus-visible, .offer-close:focus-visible, .offer-pack:has(input:focus-visible), .offer-form :is(input, textarea):focus-visible, .offer-fiverr:focus-visible {
+  outline: 2px solid #fff; outline-offset: 2px;
+}
+
+/* Home: the artwork link and the offer layer read as one card. */
+.work-card--offer {
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--clr-border); border-radius: var(--radius); background: rgba(10, 16, 30, .72);
+  transition: border-color var(--t-base), box-shadow var(--t-base), transform var(--t-base);
+}
+.work-card--offer .work-card__link { flex: 1; height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none; }
+.work-card--offer:has(.work-card__link:hover, .work-card__link:focus-visible) {
+  border-color: var(--clr-border-hover); box-shadow: 0 18px 60px rgba(0, 0, 0, .45); transform: translateY(-3px);
+}
+.work-card--offer .offer { border-top-color: color-mix(in srgb, var(--offer-accent) 30%, transparent); }
+
+/* Projects archive: the layer sits between the description and the action row. */
+.archive-info .offer { margin: 16px -19px 0; padding: 14px 19px 16px; }
+@media (max-width: 780px) {
+  .archive-info .offer { margin: 14px -13px 0; padding: 12px 13px 14px; }
+  .archive-info .offer__line { font-size: 12px; }
+  .archive-info .offer__btn { width: 100%; white-space: normal; text-align: center; padding: 10px 12px; }
+}
+
+/* ── Panel ── */
+html.offer-open { overflow: hidden; }
+.offer-dialog {
+  --offer-accent: #00f0ff;
+  width: min(980px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--offer-accent) 34%, #1b2540); border-radius: 18px;
+  background: #0a0f1c; color: #fff; overflow: hidden;
+}
+.offer-dialog[open] { display: flex; flex-direction: column; animation: offer-in .22s ease both; }
+.offer-dialog::backdrop { background: rgba(4, 7, 14, .78); }
+@keyframes offer-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.offer-panel { position: relative; overflow-y: auto; overscroll-behavior: contain; padding: 28px clamp(18px, 4vw, 36px) 30px; }
+.offer-close {
+  position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: transparent; color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.offer-close:hover { border-color: var(--offer-accent); }
+.offer-head { padding-right: 48px; }
+.offer-head h2 { margin: 12px 0 8px; font: 800 clamp(22px, 3.4vw, 30px)/1.15 "Inter", sans-serif; letter-spacing: -.01em; }
+.offer-lead { margin: 0; max-width: 62ch; color: rgba(255, 255, 255, .74); font-size: 15px; line-height: 1.6; }
+.offer-trust { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.offer-trust li {
+  padding: 7px 12px; border: 1px solid color-mix(in srgb, var(--offer-accent) 30%, transparent); border-radius: 999px;
+  font: 500 12px/1 "Space Grotesk", sans-serif; color: rgba(255, 255, 255, .84);
+}
+
+.offer-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 26px; }
+@media (min-width: 880px) { .offer-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; } }
+.offer-panel h3 { margin: 22px 0 10px; font: 700 11px/1.2 "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--offer-accent) 80%, #fff); }
+.offer-info > h3:first-child, .offer-order > h3:first-child { margin-top: 0; }
+.offer-panel ul.offer-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.offer-list li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.5; color: rgba(255, 255, 255, .84); }
+.offer-list li::before { content: ""; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--offer-accent); }
+.offer-list.is-no li::before { background: transparent; border: 1.5px solid rgba(255, 255, 255, .45); }
+.offer-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; }
+@media (min-width: 560px) { .offer-cols { grid-template-columns: 1fr 1fr; } }
+.offer-delivery { margin: 22px 0 0; font-size: 14px; color: rgba(255, 255, 255, .84); }
+.offer-delivery b { font: 700 11px "Space Grotesk", sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-right: 8px; color: color-mix(in srgb, var(--offer-accent) 80%, #fff); }
+
+.offer-packages { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
+.offer-packages legend { padding: 0; }
+.offer-pack {
+  display: grid; grid-template-columns: 20px 1fr auto; gap: 4px 12px; align-items: start; padding: 14px 16px; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(255, 255, 255, .02);
+  transition: border-color .2s ease, background-color .2s ease;
+}
+.offer-pack:hover { border-color: color-mix(in srgb, var(--offer-accent) 60%, transparent); }
+.offer-pack:has(input:checked) { border-color: var(--offer-accent); background: color-mix(in srgb, var(--offer-accent) 8%, transparent); }
+.offer-pack input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--offer-accent); }
+.offer-pack__name { font: 700 14px "Space Grotesk", sans-serif; }
+.offer-pack__price { font: 500 12px "Space Grotesk", sans-serif; color: rgba(255, 255, 255, .66); text-align: right; }
+.offer-pack__price b { color: #fff; }
+.offer-pack ul { grid-column: 2 / -1; margin: 4px 0 0; padding: 0; list-style: none; font-size: 12.5px; line-height: 1.5; color: rgba(255, 255, 255, .66); }
+.offer-pack li + li { margin-top: 2px; }
+
+.offer-form { display: grid; gap: 12px; margin-top: 18px; }
+.offer-form label { display: grid; gap: 6px; font: 600 12px "Space Grotesk", sans-serif; letter-spacing: .04em; color: rgba(255, 255, 255, .8); }
+.offer-form input, .offer-form textarea {
+  width: 100%; padding: 11px 13px; border: 1px solid rgba(255, 255, 255, .2); border-radius: 10px; background: #060a14; color: #fff; font: 400 14px/1.4 "Inter", sans-serif;
+}
+.offer-form textarea { min-height: 96px; resize: vertical; }
+.offer-form input:focus, .offer-form textarea:focus { border-color: var(--offer-accent); }
+.offer-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.offer-submit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.offer-status { min-height: 1.4em; margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
+.offer-status[data-state="success"] { color: #8be3b0; }
+.offer-status[data-state="error"] { color: #ffb4a8; }
+.offer-status a { color: #fff; }
+.offer-fiverr { color: rgba(255, 255, 255, .78); font-size: 13px; text-underline-offset: 3px; }
+.offer-fiverr:hover { color: #fff; }
+
+/* Demo request mode: the form is the whole point, so the package picker is hidden. */
+.offer-dialog[data-mode="demo"] .offer-packages { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-dialog[open] { animation: none; }
+  .offer__btn, .offer-pack, .work-card--offer { transition: none; }
+}
+
+/* Smaller markers inside the package cards, and on a phone a demo request shows the form first. */
+.offer-pack .offer-list li { padding-left: 14px; }
+.offer-pack .offer-list li::before { width: 5px; height: 5px; top: .62em; }
+@media (max-width: 879px) {
+  .offer-dialog[data-mode="demo"] .offer-order { order: -1; }
+}

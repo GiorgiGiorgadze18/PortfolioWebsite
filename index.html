@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="css/controls.css?v=20261128-spacing">
   <link rel="stylesheet" href="css/navigation.css?v=20261129-polish">
   <link rel="stylesheet" href="css/polish-shared.css?v=20261208-review">
+  <link rel="stylesheet" href="css/offers.css?v=20261210-offers2">
   <link rel="stylesheet" href="css/case-study-loader.css?v=20261128-loaders">
   <link rel="stylesheet" href="css/project-loader.css?v=20261207-loaders">
   <script defer src="js/navigation.js?v=0.18.1"></script>
@@ -192,7 +193,7 @@
         </div>
 
         <div class="work-grid" role="list">
-          <article class="work-card work-card--wide" data-project="tsero" data-animate data-delay="1" role="listitem">
+          <article class="work-card work-card--wide work-card--offer" data-project="tsero" data-animate data-delay="1" role="listitem">
             <a class="work-card__link" data-project-link href="projects.html?view=grid&amp;archive=1#project/tsero">
               <span class="work-card__media"><img src="assets/project-tsero-preview.webp" alt="" loading="lazy" decoding="async"></span>
               <span class="work-card__body">
@@ -202,8 +203,18 @@
                 <span class="work-card__cta">Explore case study<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </span>
             </a>
+          <!-- OFFER:tsero -->
+          <div class="offer" data-offer="tsero" style="--offer-accent:#FF3316">
+      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>For Restaurants</span><span class="offer__price is-request">Pricing on request</span></div>
+      <p class="offer__line">A custom food-delivery app design and MVP for your restaurant or delivery startup.</p>
+      <div class="offer__actions">
+        <button type="button" class="offer__btn offer__btn--primary" data-offer-open="tsero" aria-haspopup="dialog">Get this for your business</button>
+        <button type="button" class="offer__btn offer__btn--ghost" data-offer-demo="tsero">Request a demo</button>
+      </div>
+    </div>
+          <!-- /OFFER:tsero -->
           </article>
-          <article class="work-card work-card--wide" data-project="jbl" data-animate data-delay="2" role="listitem">
+          <article class="work-card work-card--wide work-card--offer" data-project="jbl" data-animate data-delay="2" role="listitem">
             <a class="work-card__link" data-project-link href="projects.html?view=grid&amp;archive=1#project/meetab">
               <span class="work-card__media"><img src="assets/meetab-preview.jpg" alt="" loading="lazy" decoding="async"></span>
               <span class="work-card__body">
@@ -213,6 +224,16 @@
                 <span class="work-card__cta">Explore case study<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8H13M9 4L13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               </span>
             </a>
+          <!-- OFFER:meetab -->
+          <div class="offer" data-offer="meetab" style="--offer-accent:#FA6E5F">
+      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>For Offices</span><span class="offer__price is-request">Pricing on request</span></div>
+      <p class="offer__line">A tablet meeting-room booking app, installed, branded and hosted for your office.</p>
+      <div class="offer__actions">
+        <button type="button" class="offer__btn offer__btn--primary" data-offer-open="meetab" aria-haspopup="dialog">Get this for your business</button>
+        <a class="offer__btn offer__btn--ghost" href="showroom/meetab-demo.html" target="_blank" rel="noopener" data-offer-demo="meetab">Request a demo</a>
+      </div>
+    </div>
+          <!-- /OFFER:meetab -->
           </article>
           <article class="work-card" data-project="tomford" data-animate data-delay="3" role="listitem">
             <a class="work-card__link" data-project-link href="projects.html?view=grid&amp;archive=1#project/tomford">
@@ -453,6 +474,7 @@
 
   <script type="module" src="js/experience-scroll.js?v=0.17.2"></script>
   <script type="module" src="js/project-redirect.mjs?v=20261207-loaders"></script>
+  <script type="module" src="js/offers.mjs?v=20261210-offers"></script>
   <script src="js/main.js?v=20261207-review"></script>
 </body>
 </html>
