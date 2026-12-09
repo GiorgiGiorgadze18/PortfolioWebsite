@@ -1,4 +1,4 @@
-import {openProjectLoader, warmProject, LOADER_FOR_PROJECT} from './project-loader.mjs';
+import {openProjectLoader, warmProject, LOADER_FOR_PROJECT} from './project-loader.mjs?v=20261210-loaders';
 
 const featured = document.querySelector('#featured');
 let loader;

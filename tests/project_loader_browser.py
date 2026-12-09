@@ -20,7 +20,7 @@ PAGE = 'projects.html?view=grid&archive=1'
 LIVE_APPS = ('meetab-demo.html', 'showroom/tsero')
 PROJECTS = {  # data-project id: (loader key, colour from the approved previews)
     'tsero': ('tsero', '#FF3316'),
-    'jbl': ('meetab', '#7dd3fc'),
+    'jbl': ('meetab', '#FA6E5F'),
     'tomford': ('tomford', '#f0b45a'),
     'jbl-artwork': ('jbl', '#ff8a3d'),
     'earthhour': ('earthhour', '#AD94D9'),
