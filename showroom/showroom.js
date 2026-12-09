@@ -11,6 +11,7 @@ import {createSurfaceTransition} from '../case-studies/shared/surface-transition
  */
 
 import {PROJECTS, ARCHIVE_PROJECTS} from '../data/projects.mjs?v=20261208-facts';
+import {offerForProject} from '../data/offers.mjs?v=20261210-offers3';
 let gridView = document.documentElement.dataset.projectLayout === 'grid';
 let graphicsUnavailable = false;
 let initialization;
@@ -668,7 +669,9 @@ function setForeground(id,enabled){
  d.group.traverse(obj=>{if(obj.isMesh)obj.layers.set(enabled?ACTIVE_LAYER:0)});
  activeLayerOn=enabled;focusHost.classList.toggle('is-active',enabled);
 }
-function setPanel(p){$('#inspector-index').textContent=`EXHIBIT ${String(PROJECTS.indexOf(p)+1).padStart(2,'0')} / 05`;$('#inspector-kicker').textContent=p.categoryLabel.toUpperCase();$('#inspector-title').textContent=p.name;$('#inspector-year').textContent=p.year;$('#inspector-description').textContent=p.description;$('#inspector-open').href=assetUrl(p.cover);$('#inspector-open').textContent='VIEW ARTWORK ↗';}
+function setPanel(p){$('#inspector-index').textContent=`EXHIBIT ${String(PROJECTS.indexOf(p)+1).padStart(2,'0')} / 05`;$('#inspector-kicker').textContent=p.categoryLabel.toUpperCase();$('#inspector-title').textContent=p.name;$('#inspector-year').textContent=p.year;$('#inspector-description').textContent=p.description;$('#inspector-open').href=assetUrl(p.cover);$('#inspector-open').textContent='VIEW ARTWORK ↗';setOfferLink(p);}
+// Tsero and MeeTab are offered to businesses: one quiet link under the artwork button opens the offer panel (js/offers.mjs).
+function setOfferLink(p){const link=$('#inspector-offer'),offer=offerForProject(p.id);link.hidden=!offer||offer.status!=='available';if(link.hidden)return;link.dataset.offerOpen=offer.slug;link.textContent=offer.slug==='tsero'?'Exclusive sale · ask about buying →':'Available for your office →';}
 function revealShowroom(){
  const rect=frame.getBoundingClientRect();
  const navHeight=$('#navbar')?.offsetHeight||0;
@@ -1291,11 +1294,11 @@ function render(time){
 }
 
 
-function installKeys(){document.addEventListener('keydown',e=>{if(modal?.open||document.documentElement.dataset.caseStudyActive)return;if(e.key==='Escape'&&state!=='gallery'){e.preventDefault();closeProject()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&state==='focus'&&!modal?.open){const projects=PROJECTS.filter(p=>projectSide(p)===gallerySide),n=projects.length,i=projects.findIndex(p=>p.id===selected.id),j=(i+(e.key==='ArrowRight'?1:-1)+n)%n;queuedSelection=projects[j].id;closeProject()}});closeButton.addEventListener('click',closeProject);
+function installKeys(){document.addEventListener('keydown',e=>{if(modal?.open||document.documentElement.dataset.caseStudyActive||document.documentElement.classList.contains('offer-open'))return;if(e.key==='Escape'&&state!=='gallery'){e.preventDefault();closeProject()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&state==='focus'&&!modal?.open){const projects=PROJECTS.filter(p=>projectSide(p)===gallerySide),n=projects.length,i=projects.findIndex(p=>p.id===selected.id),j=(i+(e.key==='ArrowRight'?1:-1)+n)%n;queuedSelection=projects[j].id;closeProject()}});closeButton.addEventListener('click',closeProject);
  // Dismiss even when the user clicks outside the showroom frame (page header/archive).
  document.addEventListener('pointerdown',event=>{
   if(modal?.open||document.documentElement.dataset.caseStudyActive||state!=='focus'||event.button!==0||!inspector.classList.contains('is-open'))return;
-  if(inspector.contains(event.target)||event.target.closest('#screen-portal')||focusHost.contains(event.target)||event.target.closest('.stage-actions,#try-preview,#shelf-switch'))return;
+  if(inspector.contains(event.target)||event.target.closest('#screen-portal')||focusHost.contains(event.target)||event.target.closest('.stage-actions,#try-preview,#shelf-switch,.offer-dialog'))return;
   closeProject();
  });
  resetButton.addEventListener('click',closeProject);}
