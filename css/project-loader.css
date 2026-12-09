@@ -94,7 +94,7 @@
 .pl-ch { position: relative; width: 84px; height: 16px; }
 .pl-chip { position: absolute; right: 0; top: 0; height: 16px; line-height: 14px; padding: 0 7px; box-sizing: border-box; border-radius: 8px; font-family: "Noto Sans Georgian", "Sylfaen", "Segoe UI", sans-serif; font-size: 9px; letter-spacing: 0; white-space: nowrap; }
 .pl-chip.is-free { border: 1px solid #6ee7a8; color: #6ee7a8; animation-name: pl-chip-free; }
-.pl-chip.is-busy { border: 1px solid #ff8a6e; color: #ff8a6e; animation-name: pl-chip-busy; }
+.pl-chip.is-busy { border: 1px solid var(--c); color: var(--c); animation-name: pl-chip-busy; }
 @keyframes pl-chip-free { 0%, 84% { opacity: 1; } 88%, 100% { opacity: 0; } }
 @keyframes pl-chip-busy { 0%, 84% { opacity: 0; } 88%, 100% { opacity: 1; } }
 .pl-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 6px; }

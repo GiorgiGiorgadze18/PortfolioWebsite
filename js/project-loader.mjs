@@ -61,7 +61,7 @@ const art = {
 // Colours and captions follow the approved loader previews.
 const SPECS = {
   tsero:     {color: '#FF3316', name: 'TSERO APP',       caption: 'COURIER ON THE WAY',  firstArtwork: 'project-tsero-preview'},
-  meetab:    {color: '#7dd3fc', name: 'MEETAB',          caption: 'BOOKING A SLOT',      firstArtwork: 'meetab-preview'},
+  meetab:    {color: '#FA6E5F', name: 'MEETAB',          caption: 'BOOKING A SLOT',      firstArtwork: 'meetab-preview'},
   tomford:   {color: '#f0b45a', name: 'TOBACCO VANILLE', caption: 'WARM SMOKE RISING',   firstArtwork: 'project-tomford-preview'},
   earthhour: {color: '#AD94D9', name: 'EARTH HOUR',      caption: 'LIGHTS GOING OUT',    firstArtwork: 'project-earthhour-preview'},
   jbl:       {color: '#ff8a3d', name: 'JBL CAMPAIGN',    caption: 'BUILDING THE SOUND',  firstArtwork: 'project-jbl-preview'},

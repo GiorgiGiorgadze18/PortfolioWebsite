@@ -1,0 +1,11 @@
+{
+  "physical_device_testing": false,
+  "engine": "chromium (emulation)",
+  "card_layer": "Home + Projects: two blocks, project colours, existing links kept",
+  "panel_desktop": "open, facts, package subject, mailto fallback, success, Escape + focus return",
+  "demo_desktop": "Try a demo opens the MeeTab and Tsero demos in a new tab",
+  "projects_page": "panel opens; Tsero case study still opens",
+  "showroom": "inspector link on Tsero and MeeTab only; Escape closes the panel and keeps the project open",
+  "phones": "portrait + landscape: panel inside viewport, demo request opens the panel, no live-app request",
+  "keyboard_reduced_motion": "Enter opens, focus ring visible, no animation"
+}

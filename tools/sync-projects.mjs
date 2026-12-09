@@ -2,13 +2,37 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {ARCHIVE_PROJECTS} from '../data/projects.mjs';
+import {OFFERS, OFFER_SETTINGS, tr, offerForProject} from '../data/offers.mjs';
 
 const path = fileURLToPath(new URL('../index.html', import.meta.url));
 const source = readFileSync(path, 'utf8');
 const escape = value => String(value).replaceAll('&', '&amp;')
   .replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// Offer block shown on the Tsero and MeeTab cards (data/offers.mjs). English is printed in the page;
+// the Georgian text rides along in data-ka and js/offers.mjs swaps it in when the visitor picks ქარ.
+const bi = value => `${escape(tr(value, 'en'))}" data-ka="${escape(tr(value, 'ka'))}`;
+const say = (tag, cls, value, extra = '') => `<${tag} class="${cls}"${extra} data-en="${bi(value)}">${escape(tr(value, 'en'))}</${tag}>`;
+function offerBlock(offer) {
+  const head = `<div class="offer" data-offer="${escape(offer.slug)}" data-status="${escape(offer.status)}" style="--offer-accent:${escape(offer.accent)}">`;
+  const langs = `<div class="offer__lang" role="group" aria-label="Language"><button type="button" data-offer-lang="en" aria-pressed="true">EN</button><button type="button" data-offer-lang="ka" aria-pressed="false" lang="ka" aria-label="ქართული">ქარ</button></div>`;
+  if (offer.status === 'sold') {
+    return `${head}
+      <div class="offer__top"><span class="offer__badge is-sold"><i aria-hidden="true"></i>${say('span', 'offer__t', {en: 'Sold', ka: 'გაყიდულია'})}</span>${langs}</div>
+      ${say('p', 'offer__line', offer.soldLine)}
+    </div>`;
+  }
+  return `${head}
+      <div class="offer__top"><span class="offer__badge"><i aria-hidden="true"></i>${say('span', 'offer__t', offer.badge)}</span>${say('span', 'offer__price', OFFER_SETTINGS.price)}${langs}</div>
+      ${say('p', 'offer__line', offer.valueProp)}
+      <div class="offer__actions">
+        ${say('button', 'offer__btn offer__btn--primary', offer.cta, ` type="button" data-offer-open="${escape(offer.slug)}" aria-haspopup="dialog"`)}
+        ${say('a', 'offer__btn offer__btn--ghost', {en: 'Try a demo', ka: 'სცადე დემო'}, ` href="${escape(offer.demo.url)}" target="_blank" rel="noopener" data-offer-demo="${escape(offer.slug)}"`)}
+      </div>
+    </div>`;
+}
 const catalogue = new Map(ARCHIVE_PROJECTS.map(project => [project.id, project]));
-const result = source.replace(
+const featured = source.replace(
   /<article class="project-card" data-project="([^"]+)"[^>]*>[\s\S]*?<\/article>/g,
   (card, id) => {
     const project = catalogue.get(id);
@@ -29,6 +53,11 @@ const result = source.replace(
       .replace(/href="projects.html[^"]*"/g, 'href="' + escape(href) + '"');
   },
 );
+
+const result = featured.replace(/<!-- OFFER:([a-z]+) -->[\s\S]*?<!-- \/OFFER:\1 -->/g, (block, slug) => {
+  if (!OFFERS[slug]) throw new Error('Unknown offer: ' + slug);
+  return `<!-- OFFER:${slug} -->\n          ${offerBlock(OFFERS[slug])}\n          <!-- /OFFER:${slug} -->`;
+});
 
 if (process.argv.includes('--check')) {
   if (result !== source) throw new Error('Featured metadata is stale. Run node tools/sync-projects.mjs');
@@ -55,6 +84,7 @@ const cards = ARCHIVE_PROJECTS.map(project => {
       <p>${escape(project.description)}</p>
       <dl class="project-facts">${facts}</dl>
     </div></div>
+    ${offerForProject(project.id) ? offerBlock(offerForProject(project.id)) : ''}
     <div class="archive-actions">
       <details class="project-summary" id="project-${escape(project.slug)}">
         <summary class="archive-action" data-explore="${escape(project.id)}" aria-label="${label} of ${escape(project.name)}">${label} <span aria-hidden="true">↗</span></summary>
