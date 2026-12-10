@@ -1,0 +1,16 @@
+{
+  "engine": "chromium (emulation)",
+  "physical_device_testing": false,
+  "desktop": {
+    "max_zoom_percent": 300,
+    "portal_growth": 3.01
+  },
+  "tablet": {
+    "buttons_percent": 246,
+    "pinch_percent": 300,
+    "drag_px": 91
+  },
+  "phone": {
+    "live_app_requests": 0
+  }
+}

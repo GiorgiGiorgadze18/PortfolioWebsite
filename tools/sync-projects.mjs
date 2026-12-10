@@ -27,7 +27,7 @@ function offerBlock(offer) {
       ${say('p', 'offer__line', offer.valueProp)}
       <div class="offer__actions">
         ${say('button', 'offer__btn offer__btn--primary', offer.cta, ` type="button" data-offer-open="${escape(offer.slug)}" aria-haspopup="dialog"`)}
-        ${say('a', 'offer__btn offer__btn--ghost', {en: 'Try a demo', ka: 'სცადე დემო'}, ` href="${escape(offer.demo.url)}" target="_blank" rel="noopener" data-offer-demo="${escape(offer.slug)}"`)}
+        ${say('a', 'offer__btn offer__btn--ghost', {en: 'Try a demo', ka: 'სცადე დემო'}, ` href="${escape(offer.demo.url)}" data-offer-demo="${escape(offer.slug)}"`)}
       </div>
     </div>`;
 }

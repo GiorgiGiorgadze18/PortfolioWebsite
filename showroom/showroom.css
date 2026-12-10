@@ -250,3 +250,13 @@
 .archive-card .archive-action,
 .project-inspector .inspector-kicker { color: var(--active-tint); }
 .archive-card .archive-action:hover { border-color: var(--active-light); }
+
+/* Zoom controls: top left of the stage, clear of the bottom action row and the inspector. */
+.zoom-controls{position:absolute;z-index:11;left:24px;top:56px;display:flex;align-items:stretch;border:1px solid #ffffff2e;border-radius:24px;background:rgba(6,10,20,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px #0005;overflow:hidden}
+.zoom-controls[hidden]{display:none}
+.zoom-controls button{min-width:44px;min-height:44px;padding:0 12px;border:0;background:transparent;color:rgba(255,255,255,.86);font:600 15px/1 inherit;cursor:pointer;touch-action:manipulation}
+.zoom-controls [data-zoom=reset]{min-width:58px;border-inline:1px solid #ffffff1f;font-size:11px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.zoom-controls button:hover:not(:disabled){background:color-mix(in srgb,var(--active-light,#fff) 18%,transparent);color:#fff}
+.zoom-controls button:disabled{opacity:.35;cursor:default}
+.zoom-controls button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(max-width:600px){.zoom-controls{left:8px;top:88px;flex-direction:column;border-radius:22px}.zoom-controls [data-zoom=reset]{min-width:44px;padding:0;border-inline:0;border-block:1px solid #ffffff1f;font-size:10px}}

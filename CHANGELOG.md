@@ -1,5 +1,14 @@
 # Changelog
 
+## Try a demo in the showroom, and more zoom — 2026-12-11
+
+- "Try a demo" on the Tsero and MeeTab cards no longer opens a new window. It opens the Projects page in the 3D showroom with that project focused and its demo mode (Try now) already on, in the same tab (`projects.html?view=3d&demo=tsero` or `demo=meetab`). Clicked on the Projects page itself, it switches to that project without reloading. If 3D is unavailable it opens the project's detail dialog instead.
+- On phones and tablets the same link gives the still screenshot and the "Try the interactive demo on a computer" notice, as before: no live app is requested. The offer panel no longer has a separate demo-question mode in use (the code remains but nothing opens it).
+- Zoom in the showroom went from 75–165% to 75–300%. The exhibit used to stop growing once it filled the free area; it now grows past it, around the point under the cursor or fingers. Mouse wheel and pinch work as before and now also in the still preview on touch devices. New: a zoom control (− / level / +, level resets to 100%), the keys `+`, `-` and `0`, pinch with a two-finger drag to move the view, a one-finger drag in a zoomed still preview, and Shift-drag or a middle-button drag with a mouse.
+- The live Tsero demo is a plain frame and keeps its own wheel scrolling, so wheel zoom works beside it; the buttons and keys work everywhere. MeeTab still forwards the wheel to the showroom.
+- Verification (Chromium emulation only; touch is emulated, no physical iPad, iPhone or Android was used): new `tests/demo_zoom_browser.py` passes. It covers the Home link into the showroom in the same tab with no new window, wheel zoom to 300% with the live frame growing 3×, the buttons and keys, reset, a second demo opened from the Projects page, an 820 px tablet with the notice, no live-app request, button zoom, a real two-finger pinch and a one-finger pan, and a phone in portrait and landscape. `tests/offers_browser.py` was updated and passes; `portfolio_interactions_browser.py` and `demo_touch.py` pass. `tsero_showroom.py` and `mobile_showroom.py` fail the same way on main before this change (stale selectors). Screenshots are in `tests/artifacts/demo-zoom/`.
+- Limits: software rendering in the test browser eases the zoom slowly, so animation smoothness was not judged. The zoomed still preview is a screenshot and gets soft at 300%.
+
 ## Offers for Tsero and MeeTab — 2026-12-10
 
 - Add an offer block to the Tsero and MeeTab cards on Home and in the Projects archive. Each has a badge, "Price by agreement", one value line, an EN / ქარ language switch and two buttons, in the project's own colour (Tsero #FF3316, MeeTab #FA6E5F). The existing artwork link, Case study link and loaders are unchanged.
