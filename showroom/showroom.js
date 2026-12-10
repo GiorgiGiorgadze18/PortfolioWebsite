@@ -11,7 +11,7 @@ import {createSurfaceTransition} from '../case-studies/shared/surface-transition
  */
 
 import {PROJECTS, ARCHIVE_PROJECTS} from '../data/projects.mjs?v=20261208-facts';
-import {offerForProject} from '../data/offers.mjs?v=20261210-offers3';
+import {OFFERS, offerForProject} from '../data/offers.mjs?v=20261211-demozoom';
 let gridView = document.documentElement.dataset.projectLayout === 'grid';
 let graphicsUnavailable = false;
 let initialization;
@@ -46,6 +46,11 @@ const reduceMotionMedia=matchMedia('(prefers-reduced-motion: reduce)');
 const motionReduced=()=>reduceMotionMedia.matches;
 let pointerInGallery=false, keyboardHovered=null, pointerHovered=null;
 let environmentZoom=1,environmentZoomTarget=1,previewActive=false;
+// Zoom works on the whole exhibit (wheel, pinch, buttons, keys). Past 1x the exhibit grows around the point the visitor
+// zooms at, and can be moved with Shift-drag, a middle-button drag, a two-finger drag, or a one-finger drag in a still preview.
+const ZOOM_MIN=.75,ZOOM_MAX=3,ZOOM_STEP=1.35;
+let panX=0,panY=0,panTargetX=0,panTargetY=0;
+const resetZoom=()=>{environmentZoomTarget=1;panTargetX=panTargetY=0;};
 reduceMotionMedia.addEventListener('change',()=>{
  if(!motionReduced())return;
  pointerInGallery=false;focusTilt.x=focusTilt.y=focusTiltTarget.x=focusTiltTarget.y=0;
@@ -643,12 +648,13 @@ function focusLayout(project,view,rotation,desiredScale=project.camera.scale){
  const availableWidth=compact?width:width-inspector.offsetWidth;
  const availableHeight=Math.max(1,compact?height-inspector.offsetHeight-90:height-160);
  const depth=-view.worldToLocal(position.clone()).z;
- const unitsPerPixel=2*Math.tan(view.fov*Math.PI/360)*depth/(height*view.zoom);
+ // The fit limit is measured at 1x so zooming in can grow the exhibit past the free area.
+ const unitsPerPixel=2*Math.tan(view.fov*Math.PI/360)*depth/height;
  const scale=Math.min(desiredScale,Math.max(1,availableWidth-(compact?36:24))*unitsPerPixel/device.bodyDimensions.w,availableHeight*unitsPerPixel/device.bodyDimensions.h);
  const offset=device.screen.position.clone().multiplyScalar(scale).applyQuaternion(rotation);
  const projectedDepth=position.clone().add(offset).project(view).z;
  const centerY=compact?24+availableHeight/2:height/2-(project.device==='phone'?48:0);
- position.set(availableWidth/width-1,1-2*centerY/height,projectedDepth).unproject(view).sub(offset);
+ position.set((availableWidth/2+panX)*2/width-1,1-2*(centerY+panY)/height,projectedDepth).unproject(view).sub(offset);
  return {position,scale};
 }
 
@@ -686,7 +692,7 @@ function revealShowroom(){
  root.style.scrollBehavior=previous;
 }
 function openPanel(){backdropSettlesAt=performance.now()+400;frame.classList.add('is-focused');$('#inspector-backdrop').classList.add('is-open');inspector.classList.add('is-open');inspector.setAttribute('aria-hidden','false');inspector.inert=false;resetButton.hidden=false;requestAnimationFrame(()=>{closeButton.focus({preventScroll:true});});updatePreviewButton();sendPreviewMode();}
-function closePanel(){clearOutline();environmentZoomTarget=1;previewActive=false;demoBlend=0;syncDemoWorkspace();$('#try-preview').hidden=true;frame.classList.remove('is-focused');$('#inspector-backdrop').classList.remove('is-open');inspector.classList.remove('is-open');inspector.setAttribute('aria-hidden','true');inspector.inert=true;resetButton.hidden=true;sendPreviewMode();}
+function closePanel(){clearOutline();resetZoom();panX=panY=0;syncZoomControls();previewActive=false;demoBlend=0;syncDemoWorkspace();$('#try-preview').hidden=true;frame.classList.remove('is-focused');$('#inspector-backdrop').classList.remove('is-open');inspector.classList.remove('is-open');inspector.setAttribute('aria-hidden','true');inspector.inert=true;resetButton.hidden=true;sendPreviewMode();}
 function chooseProject(id){
  if(caseSurface?.status!==undefined&&caseSurface.status!=='idle')return;
  const project=PROJECTS.find(item=>item.id===id);
@@ -702,6 +708,7 @@ function chooseProject(id){
  if(state==='focus'&&selected?.id===id){closeProject();return;}
  if(state!=='gallery'){queuedSelection=id;closeProject();return;}
  environmentZoom=environmentZoomTarget=1;
+ panX=panY=panTargetX=panTargetY=0;
  camera.zoom=1;
  camera.updateProjectionMatrix();
  revealShowroom();
@@ -728,6 +735,7 @@ function chooseProject(id){
  runTween(id,layout.position,quaternion,layout.scale,targetPosition,550,()=>{
   state='focus';
   selectedBaseQuaternion=quaternion.clone();
+  syncZoomControls();
   openPanel();
   if(project.demo?.bridge)ensureDemoFrame(project);
  });
@@ -867,15 +875,65 @@ mobilePreviewMedia.addEventListener('change',()=>{
  sendPreviewMode();
  queueSceneResize();
 });
-function zoomEnvironment(delta,mode=0){
- if(state!=='focus'||staticPreview()||!Number.isFinite(delta))return;
- const units=delta*(mode===1?16:mode===2?frame.clientHeight:1);
- environmentZoomTarget=clamp(environmentZoomTarget*Math.exp(-clamp(units,-160,160)*.0018),.75,1.65);
+// Free area in the frame where the exhibit sits: its centre is the point that stays put while zooming.
+function focusArea(){
+ const width=frame.clientWidth,height=frame.clientHeight,compact=compactView();
+ const aw=compact?width:width-inspector.offsetWidth;
+ const ah=Math.max(1,compact?height-inspector.offsetHeight-90:height-160);
+ return {aw,ah,x:aw/2,y:compact?24+ah/2:height/2-(selected?.device==='phone'?48:0)};
 }
+function limitPan(){
+ const {aw,ah}=focusArea(),extra=Math.max(0,environmentZoomTarget-1);
+ panTargetX=clamp(panTargetX,-extra*aw*.6,extra*aw*.6);
+ panTargetY=clamp(panTargetY,-extra*ah*.6,extra*ah*.6);
+}
+// Change the zoom; keep the point under the cursor or fingers (clientX/clientY) where it is.
+function setZoom(next,clientX,clientY){
+ if(state!=='focus'||!Number.isFinite(next))return;
+ const old=environmentZoomTarget;next=clamp(next,ZOOM_MIN,ZOOM_MAX);
+ if(next===old)return;
+ const k=next/old;
+ if(Number.isFinite(clientX)&&Number.isFinite(clientY)){
+  const rect=frame.getBoundingClientRect(),a=focusArea();
+  panTargetX=(clientX-rect.left-a.x)*(1-k)+panTargetX*k;
+  panTargetY=(clientY-rect.top-a.y)*(1-k)+panTargetY*k;
+ }else{panTargetX*=k;panTargetY*=k;}
+ environmentZoomTarget=next;
+ limitPan();
+ staticFramePainted=false;
+ syncZoomControls();
+}
+function zoomEnvironment(delta,mode=0,clientX,clientY){
+ if(state!=='focus'||!Number.isFinite(delta))return;
+ const units=delta*(mode===1?16:mode===2?frame.clientHeight:1);
+ setZoom(environmentZoomTarget*Math.exp(-clamp(units,-160,160)*.0018),clientX,clientY);
+}
+function panBy(dx,dy){
+ if(environmentZoomTarget<=1)return;
+ panTargetX+=dx;panTargetY+=dy;limitPan();
+ staticFramePainted=false;
+}
+const zoomControls=$('#zoom-controls');
+function syncZoomControls(){
+ if(!zoomControls)return;
+ zoomControls.hidden=!(state==='focus'&&selected);
+ zoomControls.querySelector('[data-zoom="in"]').disabled=environmentZoomTarget>=ZOOM_MAX-.001;
+ zoomControls.querySelector('[data-zoom="out"]').disabled=environmentZoomTarget<=ZOOM_MIN+.001;
+ const level=zoomControls.querySelector('[data-zoom="reset"]');
+ level.textContent=Math.round(environmentZoomTarget*100)+'%';
+ level.disabled=Math.abs(environmentZoomTarget-1)<.001&&!panTargetX&&!panTargetY;
+}
+zoomControls?.addEventListener('click',event=>{
+ const action=event.target.closest('[data-zoom]')?.dataset.zoom;
+ if(!action)return;
+ if(action==='in')setZoom(environmentZoomTarget*ZOOM_STEP);
+ else if(action==='out')setZoom(environmentZoomTarget/ZOOM_STEP);
+ else{resetZoom();staticFramePainted=false;syncZoomControls();}
+});
 window.addEventListener('wheel',event=>{
  if(state==='opening' && frame.contains(event.target) && !event.ctrlKey){event.preventDefault();event.stopPropagation();return;}
- if(state!=='focus'||staticPreview()||event.ctrlKey||!frame.contains(event.target)||inspector.contains(event.target))return;
- event.preventDefault();event.stopPropagation();zoomEnvironment(event.deltaY,event.deltaMode);
+ if(state!=='focus'||event.ctrlKey||!frame.contains(event.target)||inspector.contains(event.target)||zoomControls?.contains(event.target))return;
+ event.preventDefault();event.stopPropagation();zoomEnvironment(event.deltaY,event.deltaMode,event.clientX,event.clientY);
 },{capture:true,passive:false});
 window.addEventListener('message',event=>{
  const project=PROJECTS.find(p=>p.demo?.bridge&&demoFrames.get(p.id)?.iframe.contentWindow===event.source);
@@ -1019,6 +1077,7 @@ function setupInteraction(){
  canvas.addEventListener('pointerup',event=>{if(state==='gallery'&&!shelfTurn&&galleryPress?.id&&Math.hypot(event.clientX-galleryPress.x,event.clientY-galleryPress.y)<12)chooseProject(galleryPress.id);galleryPress=null;});
  canvas.addEventListener('pointercancel',()=>{galleryPress=null;});
  const touches=new Map();let pinchDistance=0;
+ const pinchCentre=()=>{const points=[...touches.values()];return points.length?{x:points.reduce((sum,point)=>sum+point.x,0)/points.length,y:points.reduce((sum,point)=>sum+point.y,0)/points.length}:{x:0,y:0};};
  front.addEventListener('pointerdown',event=>{
   if(state!=='focus'||!selected||event.button!==0)return;
   if(event.pointerType==='touch'){touches.set(event.pointerId,{x:event.clientX,y:event.clientY});if(touches.size===2){const [a,b]=[...touches.values()];pinchDistance=Math.hypot(a.x-b.x,a.y-b.y);front.setPointerCapture(event.pointerId);event.preventDefault();return;}}
@@ -1034,10 +1093,25 @@ function setupInteraction(){
  });
  front.addEventListener('pointermove',event=>{
   if(state!=='focus'||!selected)return;
-  if(staticPreview())return;
-  if(touches.has(event.pointerId)){touches.set(event.pointerId,{x:event.clientX,y:event.clientY});if(touches.size===2){const [a,b]=[...touches.values()],distance=Math.hypot(a.x-b.x,a.y-b.y);if(pinchDistance)environmentZoomTarget=clamp(environmentZoomTarget*distance/pinchDistance,.75,1.65);pinchDistance=distance;event.preventDefault();return;}}
+  if(touches.has(event.pointerId)){
+   const before=pinchCentre();touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+   if(touches.size===2){
+    const [a,b]=[...touches.values()],distance=Math.hypot(a.x-b.x,a.y-b.y),after=pinchCentre();
+    if(pinchDistance)setZoom(environmentZoomTarget*distance/pinchDistance,after.x,after.y);
+    panBy(after.x-before.x,after.y-before.y);
+    pinchDistance=distance;event.preventDefault();return;
+   }
+  }
+  if(staticPreview()){
+   // A still preview has no tilt: one finger or the mouse moves a zoomed-in view instead.
+   if(dragOrbit&&pointerDownPos){panBy(event.clientX-pointerDownPos.x,event.clientY-pointerDownPos.y);pointerDownPos={x:event.clientX,y:event.clientY};}
+   return;
+  }
   const r=front.getBoundingClientRect();const px=(event.clientX-r.left)/r.width*2-1,py=1-(event.clientY-r.top)/r.height*2;
-  if(dragOrbit&&pointerDownPos){
+  if(dragOrbit&&pointerDownPos&&(event.shiftKey||event.buttons&4)&&environmentZoomTarget>1){
+   panBy(event.clientX-pointerDownPos.x,event.clientY-pointerDownPos.y);
+   pointerDownPos={x:event.clientX,y:event.clientY};
+  }else if(dragOrbit&&pointerDownPos){
    const dx=event.clientX-pointerDownPos.x,dy=event.clientY-pointerDownPos.y;
    focusTiltTarget.y=clamp(focusTiltTarget.y+dx*.0034,-.26,.26);
    focusTiltTarget.x=clamp(focusTiltTarget.x+dy*.0029,-.19,.19);
@@ -1159,7 +1233,7 @@ function render(time){
  appStageDirty=false;
  if(resizePending){resizePending=false;staticFramePainted=false;resizeScene();}
  // Hold the tablet still behind the phone notice. The CSS sweep runs independently.
- if(staticPreview()&&staticFramePainted&&!caseSurface?.busy){lastFrame=time;return;}
+ if(staticPreview()&&staticFramePainted&&!caseSurface?.busy&&Math.abs(environmentZoom-environmentZoomTarget)<.002&&Math.abs(panX-panTargetX)+Math.abs(panY-panTargetY)<.5){lastFrame=time;return;}
  if(document.hidden||(!stageVisible&&!movingTween&&!shelfTurn&&!caseSurface?.busy&&!caseLayers)){lastFrame=time;return;}
  const lightweight=mobilePreviewMedia.matches;
  if(lightweight&&time-lastRendered<1000/60-1)return;lastRendered=time;
@@ -1262,8 +1336,11 @@ function render(time){
   }
  }
 // Project against the current frame, before either renderer updates world matrices.
- environmentZoom=motionReduced()?environmentZoomTarget:THREE.MathUtils.lerp(environmentZoom,environmentZoomTarget,1-Math.exp(-delta*9));
- camera.zoom=staticPreview()?1:environmentZoom*(1+.055*demoBlend);camera.updateProjectionMatrix();
+ const zoomEase=1-Math.exp(-delta*9),still=motionReduced();
+ environmentZoom=still?environmentZoomTarget:THREE.MathUtils.lerp(environmentZoom,environmentZoomTarget,zoomEase);
+ panX=still?panTargetX:THREE.MathUtils.lerp(panX,panTargetX,zoomEase);
+ panY=still?panTargetY:THREE.MathUtils.lerp(panY,panTargetY,zoomEase);
+ camera.zoom=environmentZoom*(staticPreview()?1:1+.055*demoBlend);camera.updateProjectionMatrix();
  camera.updateMatrixWorld(true);
  if(state==='focus'&&selected&&(!caseSurface||caseSurface.status==='idle')){
   const device=displayItems.get(selected.id);
@@ -1294,11 +1371,11 @@ function render(time){
 }
 
 
-function installKeys(){document.addEventListener('keydown',e=>{if(modal?.open||document.documentElement.dataset.caseStudyActive||document.documentElement.classList.contains('offer-open'))return;if(e.key==='Escape'&&state!=='gallery'){e.preventDefault();closeProject()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&state==='focus'&&!modal?.open){const projects=PROJECTS.filter(p=>projectSide(p)===gallerySide),n=projects.length,i=projects.findIndex(p=>p.id===selected.id),j=(i+(e.key==='ArrowRight'?1:-1)+n)%n;queuedSelection=projects[j].id;closeProject()}});closeButton.addEventListener('click',closeProject);
+function installKeys(){document.addEventListener('keydown',e=>{if(modal?.open||document.documentElement.dataset.caseStudyActive||document.documentElement.classList.contains('offer-open'))return;if(e.key==='Escape'&&state!=='gallery'){e.preventDefault();closeProject()}else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&state==='focus'&&!modal?.open){const projects=PROJECTS.filter(p=>projectSide(p)===gallerySide),n=projects.length,i=projects.findIndex(p=>p.id===selected.id),j=(i+(e.key==='ArrowRight'?1:-1)+n)%n;queuedSelection=projects[j].id;closeProject()}else if(state==='focus'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest?.('input,textarea,select,[contenteditable]')){if(e.key==='+'||e.key==='='){e.preventDefault();setZoom(environmentZoomTarget*ZOOM_STEP)}else if(e.key==='-'||e.key==='_'){e.preventDefault();setZoom(environmentZoomTarget/ZOOM_STEP)}else if(e.key==='0'){e.preventDefault();resetZoom();staticFramePainted=false;syncZoomControls()}}});closeButton.addEventListener('click',closeProject);
  // Dismiss even when the user clicks outside the showroom frame (page header/archive).
  document.addEventListener('pointerdown',event=>{
   if(modal?.open||document.documentElement.dataset.caseStudyActive||state!=='focus'||event.button!==0||!inspector.classList.contains('is-open'))return;
-  if(inspector.contains(event.target)||event.target.closest('#screen-portal')||focusHost.contains(event.target)||event.target.closest('.stage-actions,#try-preview,#shelf-switch,.offer-dialog'))return;
+  if(inspector.contains(event.target)||event.target.closest('#screen-portal')||focusHost.contains(event.target)||event.target.closest('.stage-actions,#try-preview,#zoom-controls,#shelf-switch,.offer-dialog'))return;
   closeProject();
  });
  resetButton.addEventListener('click',closeProject);}
@@ -1393,6 +1470,45 @@ function openLinkedProject(){
   card.focus({preventScroll:true});
  }
 }
+// "Try a demo" on the offer cards: open the project in the 3D showroom with its demo mode (Try now) already on.
+// Computers get the live app; phones and tablets get the still screen and the "use a computer" notice, as before.
+function whenFocused(project,timeout=9000){
+ return new Promise(resolve=>{
+  const start=performance.now();
+  const check=()=>{
+   if(state==='focus'&&selected===project)resolve(true);
+   else if(performance.now()-start>timeout)resolve(false);
+   else requestAnimationFrame(check);
+  };
+  check();
+ });
+}
+// The offer slug (tsero, meetab) maps to the showroom project id through data/offers.mjs (MeeTab is "jbl" there).
+const demoProject=slug=>{const id=OFFERS[slug]?.projectId||slug;return PROJECTS.find(item=>item.id===id&&item.demo);};
+async function openDemo(project){
+ if(modal?.open)modal.close();
+ setProjectView(false);
+ await initialization;
+ if(gridView||!sceneReady){openAccessibleDetail(project);return;}
+ if(!(state==='focus'&&selected===project))chooseProject(project.id);
+ if(await whenFocused(project)&&!previewActive)activateInteractiveScreen(project);
+}
+document.addEventListener('click',event=>{
+ const link=event.target.closest?.('[data-offer-demo]');
+ if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const project=demoProject(link.dataset.offerDemo);
+ if(!project)return;
+ event.preventDefault();
+ openDemo(project);
+});
+function openRequestedDemo(){
+ const params=new URLSearchParams(location.search),id=params.get('demo');
+ if(!id)return;
+ params.delete('demo');
+ const url=new URL(location.href);url.search=params.toString();history.replaceState(null,'',url);
+ const project=demoProject(id);
+ if(project)openDemo(project);
+}
 buildArchive();installKeys();
 for (const button of document.querySelectorAll('button[data-project-view]')) {
  button.disabled = false;
@@ -1402,4 +1518,5 @@ window.addEventListener('hashchange',openLinkedProject);
 window.addEventListener('popstate',openLinkedProject);
 setProjectView(gridView);
 openLinkedProject();
+openRequestedDemo();
 

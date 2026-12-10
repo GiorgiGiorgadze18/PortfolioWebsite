@@ -1,4 +1,4 @@
-import {OFFERS, OFFER_SETTINGS, tr} from '../data/offers.mjs?v=20261210-offers3';
+import {OFFERS, OFFER_SETTINGS, tr} from '../data/offers.mjs?v=20261211-demozoom';
 
 const UI = {
   en: {

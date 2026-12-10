@@ -65,7 +65,7 @@ export const OFFERS = {
       'Tsero has been sold to a single owner. It stays here as portfolio work.',
       'Tsero გაყიდულია ერთ მფლობელზე და აქ პორტფოლიოს ნამუშევრად რჩება.',
     ),
-    demo: {url: 'showroom/tsero/index.html?start=home'},
+    demo: {url: 'projects.html?view=3d&demo=tsero'},
     whatYouGet: [
       t('Exclusive transfer of the Tsero name, idea and concept, to one buyer only', 'Tsero-ს სახელის, იდეისა და კონცეფციის ექსკლუზიური გადაცემა მხოლოდ ერთ მყიდველზე'),
       t('The logo in vector formats', 'ლოგო ვექტორულ ფორმატებში'),
@@ -116,7 +116,7 @@ export const OFFERS = {
       'შეხვედრების ოთახის დაჯავშნის აპი კართან დამაგრებული ტაბლეტისთვის — დაყენებული თქვენს Google-ისა და ჰოსტინგის ანგარიშებზე.',
     ),
     cta: t('Get this for your office', 'დანერგე შენს ოფისში'),
-    demo: {url: 'showroom/meetab-demo.html'},
+    demo: {url: 'projects.html?view=3d&demo=meetab'},
     whatYouGet: [
       t('A booking screen on an Android tablet at each meeting-room door', 'დაჯავშნის ეკრანი Android ტაბლეტზე, თითოეული ოთახის კართან'),
       t('Google Calendar sync, so bookings stay in one place', 'Google Calendar-თან სინქრონიზაცია — ჯავშნები ერთ ადგილას'),

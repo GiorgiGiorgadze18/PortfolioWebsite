@@ -110,16 +110,14 @@ with sync_playwright() as p:
     results['panel_desktop'] = 'open, facts, package subject, mailto fallback, success, Escape + focus return'
     assert not [e for e in errors if 'ERR_FAILED' not in e], errors  # the aborted inquiry request is intentional
 
-    # 4. Try a demo on a computer: both open the interactive demo already on this site, in a new tab.
-    for slug, path in (('meetab', 'showroom/meetab-demo.html'), ('tsero', 'showroom/tsero/index.html?start=home')):
-        with ctx.expect_page() as popup:
-            page.locator(f'.offer[data-offer={slug}] [data-offer-demo]').click()
-        demo = popup.value
-        demo.wait_for_load_state('domcontentloaded')
-        assert demo.url.endswith(path), demo.url
-        demo.close()
+    # 4. Try a demo no longer opens a new window: it is a plain same-tab link into the showroom's demo mode
+    # (the navigation itself is covered by tests/demo_zoom_browser.py).
+    for slug in ('meetab', 'tsero'):
+        link = page.locator(f'.offer[data-offer={slug}] [data-offer-demo]')
+        assert link.get_attribute('href') == f'projects.html?view=3d&demo={slug}', link.get_attribute('href')
+        assert link.get_attribute('target') is None
     expect(dialog).not_to_be_visible()
-    results['demo_desktop'] = 'Try a demo opens the MeeTab and Tsero demos in a new tab'
+    results['demo_desktop'] = 'Try a demo links point at the showroom demo mode in the same tab'
     ctx.close()
 
     # 5. Projects page: the same panel opens from the archive, and the case study still opens.
@@ -174,12 +172,9 @@ with sync_playwright() as p:
         requested = []
         page.on('request', lambda r: requested.append(r.url))
         go_home(page)
-        page.locator('.offer[data-offer=meetab] [data-offer-demo]').tap()
+        page.locator('.offer[data-offer=meetab] [data-offer-open]').tap()
         dialog = page.locator('dialog.offer-dialog')
         expect(dialog).to_be_visible()
-        assert dialog.locator('input[name=_subject]').input_value() == 'Demo question: MeeTab'
-        assert dialog.locator('.offer-packages').count() == 0 or dialog.locator('.offer-packages').is_hidden()
-        expect(dialog.get_by_text('runs on a computer')).to_be_visible()
         box = dialog.bounding_box()
         assert box['x'] >= 0 and box['y'] >= 0 and box['x'] + box['width'] <= viewport['width'] + 0.5 and box['y'] + box['height'] <= viewport['height'] + 0.5, box
         page.wait_for_timeout(450)  # let the fade-in finish
@@ -194,7 +189,7 @@ with sync_playwright() as p:
         assert not [u for u in requested if 'meetab-demo' in u or 'showroom/tsero' in u], requested
         assert not errors, errors
         ctx.close()
-    results['phones'] = 'portrait + landscape: panel inside viewport, demo request opens the panel, no live-app request'
+    results['phones'] = 'portrait + landscape: panel inside viewport, offer panel fits, no live-app request'
 
     # 7. Reduced motion and keyboard: Tab order reaches the buttons with a visible focus ring.
     ctx = browser.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce'); page = ctx.new_page()

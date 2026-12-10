@@ -1,6 +1,5 @@
 // Offer blocks on the Tsero and MeeTab cards: language switch (EN / ქარ), "Try a demo" and the
 // inquiry panel. The panel code and its data load on first use only.
-const compact = matchMedia('(max-width: 1024px), (pointer: coarse)');
 const KEY = 'portfolio-offer-lang';
 let panel;
 
@@ -20,7 +19,7 @@ function applyLang(lang, store = true) {
 }
 
 function load() {
-  panel ??= import('./offer-panel.mjs?v=20261210-offers3');
+  panel ??= import('./offer-panel.mjs?v=20261211-demozoom');
   return panel;
 }
 
@@ -36,15 +35,6 @@ async function open(slug, opener, mode) {
 document.addEventListener('click', event => {
   const lang = event.target.closest('[data-offer-lang]');
   if (lang) { applyLang(lang.dataset.offerLang); return; }
-  const demo = event.target.closest('[data-offer-demo]');
-  if (demo) {
-    // On a computer "Try a demo" opens the interactive demo already on this site. Phones and tablets
-    // get the panel with a note instead, so a fresh mobile visit never loads a live app.
-    if (!compact.matches) return;
-    event.preventDefault();
-    open(demo.dataset.offerDemo, demo, 'demo');
-    return;
-  }
   const trigger = event.target.closest('[data-offer-open]');
   if (trigger) {
     event.preventDefault();
